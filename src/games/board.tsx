@@ -7,13 +7,13 @@ import { shortName, type Product } from '../data/products'
 import { sfx } from '../lib/sfx'
 import { randInt, sample, shuffle } from '../lib/util'
 import { DIFF, DIFF_MISSES, MEMO, MEMO_LOOK_BASE_MS, MEMO_LOOK_PER_ITEM_MS, PACE, PAIRS, PAIRS_FLIP_BACK_MS } from '../data/levels'
-import { Stage, useRounds, type GameProps } from './common'
+import { Stage, useRounds, type GameProps, type Grade } from './common'
 
 /* ---------- 間違い探し ---------- */
 
 type Cell = { p: Product; flip?: boolean }
 
-function DiffRound({ products, level, onEnd }: { products: Product[]; level: number; onEnd: (found: number, ids: string[]) => void }) {
+function DiffRound({ products, level, onEnd }: { products: Product[]; level: number; onEnd: (found: number, ids: string[], miss: number) => void }) {
   const q = useMemo(() => {
     const lv = DIFF[level]
     const cols = lv.cols
@@ -46,14 +46,14 @@ function DiffRound({ products, level, onEnd }: { products: Product[]; level: num
       setFound(next)
       if (next.length === q.diffs.length) {
         setOver(true)
-        onEnd(next.length, idsOf(next))
+        onEnd(next.length, idsOf(next), miss)
       } else sfx('ok')
     } else {
       const m = miss + 1
       setMiss(m)
       if (m >= DIFF_MISSES) {
         setOver(true)
-        onEnd(found.length, idsOf(found))
+        onEnd(found.length, idsOf(found), m)
       } else sfx('ng')
     }
   }
@@ -107,9 +107,12 @@ export function Diff({ products, onDone }: GameProps) {
         key={r.round}
         products={products}
         level={r.level}
-        onEnd={(found, ids) =>
-          r.answer((100 / 3) * (found / diffs), found === diffs, 1300, ids, found === diffs ? 'up' : found >= diffs - 1 ? 'keep' : 'miss')
-        }
+        onEnd={(found, ids, miss) => {
+          // おてつきなしで全部見つけたら◎、おてつきありで全部なら○、1つ見のがしで△、それ以上は✕
+          const all = found === diffs
+          const grade: Grade = all ? (miss === 0 ? 'great' : 'good') : found === diffs - 1 ? 'fair' : 'bad'
+          r.answer((100 / 3) * (found / diffs), grade, 1300, ids, all ? 'up' : found >= diffs - 1 ? 'keep' : 'miss')
+        }}
       />
     </Stage>
   )
@@ -234,7 +237,11 @@ export function Pairs({ products, onDone }: GameProps) {
         onEnd={(tries) => {
           // 余分にめくった回数が少なければ、次はペアを増やす
           const extra = Math.max(0, tries - items.length)
-          r.answer((100 / 3) * Math.max(0.3, 1 - extra / (items.length * 2)), true, 1100, undefined, extra <= items.length ? 'up' : 'keep')
+          // 余分にめくった回数が、ペア数以下で◎、その1.5倍以下で○、2倍以下で△、それ以上は✕
+          const n = items.length
+          const grade: Grade = extra <= n ? 'great' : extra <= n * 1.5 ? 'good' : extra <= n * 2 ? 'fair' : 'bad'
+          // 全部そろえたので、✕でも出てきた商品は図鑑に記録する
+          r.answer((100 / 3) * Math.max(0.3, 1 - extra / (n * 2)), grade, 1100, items.map((p) => p.id), extra <= n ? 'up' : 'keep')
         }}
       />
     </Stage>
@@ -425,9 +432,12 @@ export function Memo({ products, onDone }: GameProps) {
         n={n}
         perShelf={perShelf}
         onReady={r.startClock}
-        onEnd={(keys, ids) =>
-          r.answer((25 * keys.length) / n, keys.length === n, 2200, ids, keys.length === n ? 'up' : keys.length >= n - 1 && n >= 3 ? 'keep' : 'miss')
-        }
+        onEnd={(keys, ids) => {
+          // 全部正解で◎、1つまちがいで○（3品以上のとき）、半分以上正解で△、それより少ないと✕
+          const k = keys.length
+          const grade: Grade = k === n ? 'great' : k === n - 1 && n >= 3 ? 'good' : k * 2 >= n ? 'fair' : 'bad'
+          r.answer((25 * k) / n, grade, 2200, ids, k === n ? 'up' : k >= n - 1 && n >= 3 ? 'keep' : 'miss')
+        }}
       />
     </Stage>
   )
@@ -435,7 +445,7 @@ export function Memo({ products, onDone }: GameProps) {
 
 /* ---------- 商品名シャッフル ---------- */
 
-function AnagramRound({ product, onEnd }: { product: Product; onEnd: (points: number, ok: boolean) => void }) {
+function AnagramRound({ product, onEnd }: { product: Product; onEnd: (points: number, grade: Grade) => void }) {
   const chars = useMemo(() => {
     const original = [...shortName(product)]
     let s = shuffle(original)
@@ -455,10 +465,11 @@ function AnagramRound({ product, onEnd }: { product: Product; onEnd: (points: nu
     if (next.length < chars.length) return
     if (next.map((k) => chars[k]).join('') === shortName(product)) {
       setState('done')
-      onEnd(tries === 0 ? 20 : 10, true)
+      // 1回目で正解なら◎、2回目で正解なら○
+      onEnd(tries === 0 ? 20 : 10, tries === 0 ? 'great' : 'good')
     } else if (tries >= 1) {
       setState('reveal')
-      onEnd(0, false)
+      onEnd(0, 'bad')
     } else {
       setTries(1)
       setState('wrong')
@@ -512,7 +523,7 @@ export function Anagram({ products, onDone }: GameProps) {
   useEffect(() => r.see([product.id]), [r.round]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <Stage r={r} question="文字を順番にタップして、商品名を作ってください" coach="下の黄色い文字を、商品名の順にタップします。まちがえたら「1文字もどす」">
-      <AnagramRound key={r.round} product={product} onEnd={(pts, ok) => r.answer(pts, ok, ok ? 900 : 1700)} />
+      <AnagramRound key={r.round} product={product} onEnd={(pts, grade) => r.answer(pts, grade, grade === 'bad' ? 1700 : 900)} />
     </Stage>
   )
 }

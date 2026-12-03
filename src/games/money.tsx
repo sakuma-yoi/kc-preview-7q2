@@ -269,14 +269,14 @@ export function Value({ onDone }: GameProps) {
       })
       const sorted = [...opts].sort((a, b) => a.unit - b.unit)
       if (sorted[1].unit / sorted[0].unit - 1 < lv.gap[0] * 0.7) continue
-      return { kind, opts, best: sorted[0], timeMs: lv.timeSec * 1000 }
+      return { kind, opts, best: sorted[0], second: sorted[1], timeMs: lv.timeSec * 1000 }
     }
     const kind = VALUE_KINDS[0]
     const opts = [
       { size: 2000, price: 1298, unit: per100(1298, 2000) },
       { size: 5000, price: 1998, unit: per100(1998, 5000) },
     ]
-    return { kind, opts, best: opts[1], timeMs: 10000 }
+    return { kind, opts, best: opts[1], second: opts[0], timeMs: 10000 }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [r.round])
   const [picked, setPicked] = useState<number | null>(null)
@@ -319,7 +319,9 @@ export function Value({ onDone }: GameProps) {
                 if (done || answered.current) return
                 answered.current = true
                 setPicked(i)
-                r.answer(isBest ? 20 : 0, isBest, 2600)
+                // いちばんお得で◎。3つくらべるときに2番目を選んだら△
+                const second = q.opts.length >= 3 && o === q.second
+                r.answer(isBest ? 20 : second ? 8 : 0, isBest ? 'great' : second ? 'fair' : 'bad', 2600)
               }}
             >
               <span className="value-icon" style={{ fontSize: `${36 + i * 8}px` }}>

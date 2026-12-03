@@ -7,7 +7,7 @@ import { shortName, type Product } from '../data/products'
 import { sfx } from '../lib/sfx'
 import { minSec, randInt, sample, shuffle, yen } from '../lib/util'
 import { FREEZER, ODDONE, ODDONE_JITTER, ODDONE_LOOKALIKE, PACE, RANGE, REGISTER, REGISTER_SCAN_MS } from '../data/levels'
-import { numberChoices, Stage, useRounds, type GameProps } from './common'
+import { numberChoices, Stage, useRounds, type GameProps, type Grade } from './common'
 
 /** お弁当の箱：左にごはん、右に仕切られたおかず。closed でふたが閉まる */
 function BentoBox({ items, closed }: { items: Product[]; closed: boolean }) {
@@ -220,6 +220,9 @@ export function Register({ products, onDone }: GameProps) {
   )
 }
 
+/** レンジ時間の点数（◎○△✕） */
+const RANGE_POINTS: Record<Grade, number> = { great: 20, good: 14, fair: 8, bad: 0 }
+
 /** レンジ時間の計算：パッケージの W数と時間から、家のレンジの W数での時間を答える */
 export function Range({ products, onDone }: GameProps) {
   const r = useRounds(5, onDone, PACE.range, RANGE.length)
@@ -249,7 +252,10 @@ export function Range({ products, onDone }: GameProps) {
     sfx('tap')
     setValue((v) => Math.min(30 * 60, Math.max(0, v + d)))
   }
-  const ok = value === q.ans
+  // ぴったりで◎、10秒ずれで○、20秒ずれで△、それ以上は✕
+  const off = Math.abs(value - q.ans)
+  const grade: Grade = off === 0 ? 'great' : off <= 10 ? 'good' : off <= 20 ? 'fair' : 'bad'
+  const ok = grade === 'great'
 
   return (
     <Stage
@@ -306,7 +312,7 @@ export function Range({ products, onDone }: GameProps) {
           className="btn play"
           onClick={() => {
             setDone(true)
-            r.answer(ok ? 20 : 0, ok, ok ? 1000 : 2200)
+            r.answer(RANGE_POINTS[grade], grade, ok ? 1000 : 2200)
           }}
         >
           この時間であたためる
