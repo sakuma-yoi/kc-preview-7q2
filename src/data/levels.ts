@@ -17,7 +17,7 @@ export const PACE = {
   register: { fast: 6, slow: 20 },
   range: { fast: 6, slow: 20 },
   oddone: { fast: 2.5, slow: 10 },
-  diff: { fast: 12, slow: 50 },
+  diff: { fast: 5, slow: 25 },
   pairs: { fast: 20, slow: 70 },
   memo: { fast: 10, slow: 35 },
   change: { fast: 10, slow: 40 },
@@ -90,16 +90,17 @@ export const ODDONE_LOOKALIKE: [string, string][] = catalog.lookalike
 /** バラつきの大きさ：傾き（度）と大きさ（倍） */
 export const ODDONE_JITTER = { rotate: 14, scale: [0.82, 1.12] }
 
-/** 間違い探し。cells＝絵の中の数、cols＝横の数、diffs＝違いの数、flip＝違いの1つを「さかさま」にするか */
-export const DIFF = [
-  { cells: 9, cols: 3, diffs: 2, flip: false },
-  { cells: 9, cols: 3, diffs: 3, flip: false },
-  { cells: 12, cols: 4, diffs: 3, flip: false },
-  { cells: 16, cols: 4, diffs: 3, flip: false },
-  { cells: 16, cols: 4, diffs: 3, flip: true },
+/**
+ * 間違い探し（見本を回した形から、裏返しを1つ選ぶ）。
+ * cells＝図形のマスの数、options＝選択肢の数、step＝回す角度のきざみ（度）、fastSec＝◎になる秒数
+ */
+export const DIFF: { cells: number; options: number; step: number; fastSec: number }[] = [
+  { cells: 6, options: 3, step: 90, fastSec: 8 },
+  { cells: 7, options: 4, step: 90, fastSec: 10 },
+  { cells: 8, options: 4, step: 45, fastSec: 12 },
+  { cells: 9, options: 4, step: 15, fastSec: 14 },
+  { cells: 10, options: 5, step: 15, fastSec: 16 },
 ]
-/** 間違い探しの、おてつきできる回数 */
-export const DIFF_MISSES = 4
 
 /** 商品神経衰弱。pairs＝ペアの数、cols＝横の数、previewMs＝最初にペアの片方を表で見せる時間（ミリ秒） */
 export const PAIRS = [

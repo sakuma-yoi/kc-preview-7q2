@@ -24,7 +24,7 @@ export type Game = {
 export const GAMES: Game[] = [
   { id: 'freezer', name: 'お弁当の具材記憶', category: '記憶', summary: '数秒見たお弁当の中身を答える', rule: 'お弁当の中身を数秒だけ見せます。ふたが閉まったら、入っていたおかずを答えてください。正解が続くと、おかずが増えたり「入っていなかったおかず」を聞かれたりします。', questions: 5, minutes: 1, icon: '🍱', free: true, minProducts: 8 },
   { id: 'register', name: 'お会計チャレンジ', category: '計算', summary: 'レジの合計金額を暗算', rule: 'レジに通る商品の値段をたして、合計を答えます。はじめは「何百円台か」だけでOK。正解が続くと、合計金額そのものを答える問題になります。', questions: 5, minutes: 2, icon: '🧾', free: true, minProducts: 4 },
-  { id: 'diff', name: '間違い探し', category: '観察', summary: '2枚の絵の違いを3つ探す', rule: '上の「おてほん」と下の絵をくらべて、違うところを下の絵から全部見つけてください。おてつきは4回までです。全部見つけると、次の絵は少し大きくなります。', questions: 3, minutes: 2, icon: '🔍', minProducts: 6 },
+  { id: 'diff', name: '間違い探し', category: '観察', summary: '回した形の中から、裏返しを1つ見つける', rule: '下に並んだ形は、上の見本をくるっと回したものです。1つだけ「裏返し」の形が混ざっているので、それを見つけてタップしてください。1問につき2回まで選べます。正解が続くと、形のマスと選択肢が増え、回す角度も細かくなります。', questions: 5, minutes: 2, icon: '🔍', minProducts: 0 },
   { id: 'pairs', name: '商品神経衰弱', category: '記憶', summary: '商品のペアをそろえる', rule: '最初の数秒、ペアの片方だけが表になります。覚えたら、カードを2枚ずつめくって同じ商品のペアをそろえてください。少ない回数でそろえるほど高得点で、次はカードが増えます。', questions: 3, minutes: 2, icon: '🃏', minProducts: 6 },
   { id: 'memo', name: '買い物リスト暗記', category: '記憶', summary: 'メモを覚えて、売り場から探す', rule: '買い物メモを数秒で覚えます。メモが消えたら、冷凍・チルドの売り場をまわって、メモの商品を全部かごに入れてください。正解が続くと、メモの品数が増えます。', questions: 4, minutes: 2, icon: '📝', minProducts: 9 },
   { id: 'range', name: 'レンジ時間の計算', category: '計算', summary: 'W数がちがうときの温め時間を答える', rule: 'パッケージには「500Wで3分」のように書いてあります。家のレンジのW数だと何分何秒になるか、＋−ボタンで時間を合わせてください（秒は10秒ずつ）。', questions: 5, minutes: 1, icon: '⏲️', minProducts: 4 },
@@ -52,7 +52,8 @@ export const DEFAULT_GAME_PRODUCTS: Record<string, string[]> = {
   // お弁当に入りそうな商品だけ（src/catalog/ に書く）
   freezer: catalog.bento,
   register: all,
-  diff: all,
+  // 商品を使わない（図形だけ）
+  diff: [],
   pairs: all,
   memo: all,
   // レンジで温める商品だけ

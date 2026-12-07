@@ -1,7 +1,8 @@
 // 新しい脳トレを作ったら、ここと src/data/games.ts に登録する
 
 import type { ComponentType } from 'react'
-import { Anagram, Diff, Memo, Pairs } from './board'
+import { Anagram, Memo, Pairs } from './board'
+import { Diff } from './mirror'
 import type { GameProps } from './common'
 import { Change, Discount, Value } from './money'
 import { Cups, Sweeper } from './puzzle'

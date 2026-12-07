@@ -1,4 +1,4 @@
-// 盤面を操作する脳トレ：間違い探し・商品神経衰弱・買い物リスト暗記・商品名シャッフル
+// 盤面を操作する脳トレ：商品神経衰弱・買い物リスト暗記・商品名シャッフル
 
 import { useEffect, useMemo, useState } from 'react'
 import { GenericPack, PIcon } from '../components/PIcon'
@@ -6,117 +6,8 @@ import { SHELVES, shelfOf, type ShelfId } from '../data/shelves'
 import { shortName, type Product } from '../data/products'
 import { sfx } from '../lib/sfx'
 import { randInt, sample, shuffle } from '../lib/util'
-import { DIFF, DIFF_MISSES, MEMO, MEMO_LOOK_BASE_MS, MEMO_LOOK_PER_ITEM_MS, PACE, PAIRS, PAIRS_FLIP_BACK_MS } from '../data/levels'
+import { MEMO, MEMO_LOOK_BASE_MS, MEMO_LOOK_PER_ITEM_MS, PACE, PAIRS, PAIRS_FLIP_BACK_MS } from '../data/levels'
 import { Stage, useRounds, type GameProps, type Grade } from './common'
-
-/* ---------- 間違い探し ---------- */
-
-type Cell = { p: Product; flip?: boolean }
-
-function DiffRound({ products, level, onEnd }: { products: Product[]; level: number; onEnd: (found: number, ids: string[], miss: number) => void }) {
-  const q = useMemo(() => {
-    const lv = DIFF[level]
-    const cols = lv.cols
-    const pool = sample(products, Math.min(6, products.length))
-    const base: Cell[] = Array.from({ length: lv.cells }, () => ({ p: pool[randInt(pool.length)] }))
-    const diffs = sample(
-      base.map((_, i) => i),
-      lv.diffs,
-    )
-    const changed = base.map((c) => ({ ...c }))
-    diffs.forEach((i, k) => {
-      // 難しいレベルでは、1つだけ「さかさま」の違いを入れる
-      if (lv.flip && k === 0) changed[i].flip = true
-      else changed[i].p = sample(pool.filter((x) => x !== base[i].p), 1)[0]
-    })
-    return { cols, base, changed, diffs }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-  const [found, setFound] = useState<number[]>([])
-  const [miss, setMiss] = useState(0)
-  const [over, setOver] = useState(false)
-
-  // 見つけた場所にあった商品（おてほん側と、変わった側）
-  const idsOf = (cells: number[]) => cells.flatMap((i) => [q.base[i].p.id, q.changed[i].p.id])
-
-  const tap = (i: number) => {
-    if (over || found.includes(i)) return
-    if (q.diffs.includes(i)) {
-      const next = [...found, i]
-      setFound(next)
-      if (next.length === q.diffs.length) {
-        setOver(true)
-        onEnd(next.length, idsOf(next), miss)
-      } else sfx('ok')
-    } else {
-      const m = miss + 1
-      setMiss(m)
-      if (m >= DIFF_MISSES) {
-        setOver(true)
-        onEnd(found.length, idsOf(found), m)
-      } else sfx('ng')
-    }
-  }
-
-  const grid = (cells: Cell[], tappable: boolean) => (
-    <div className={`grid c${q.cols} diff`}>
-      {cells.map((c, i) => {
-        const cls = `cell ${found.includes(i) ? 'found' : ''} ${over && q.diffs.includes(i) && !found.includes(i) ? 'reveal' : ''}`
-        const icon = <span style={c.flip ? { rotate: '180deg' } : undefined}><PIcon id={c.p.id} /></span>
-        return tappable ? (
-          <button key={i} className={cls} onClick={() => tap(i)} aria-label={`${i + 1}番目`}>
-            {icon}
-          </button>
-        ) : (
-          <div key={i} className={cls}>
-            {icon}
-          </div>
-        )
-      })}
-    </div>
-  )
-
-  return (
-    <>
-      <p className="hud">
-        <span>
-          見つけた <b>{found.length}</b> / {q.diffs.length}
-        </span>
-        <span>
-          おてつき <b>{miss}</b> / {DIFF_MISSES}
-        </span>
-      </p>
-      <p className="grid-label">おてほん</p>
-      {grid(q.base, false)}
-      <p className="grid-label tap">こちらをタップ</p>
-      {grid(q.changed, true)}
-    </>
-  )
-}
-
-export function Diff({ products, onDone }: GameProps) {
-  const r = useRounds(3, onDone, PACE.diff, DIFF.length)
-  const diffs = DIFF[r.level].diffs
-  return (
-    <Stage
-      r={r}
-      question={`下の絵から、違うところを${diffs}つ見つけてください`}
-      coach="上の「おてほん」と下の絵をくらべて、違うところを下の絵でタップします"
-    >
-      <DiffRound
-        key={r.round}
-        products={products}
-        level={r.level}
-        onEnd={(found, ids, miss) => {
-          // おてつきなしで全部見つけたら◎、おてつきありで全部なら○、1つ見のがしで△、それ以上は✕
-          const all = found === diffs
-          const grade: Grade = all ? (miss === 0 ? 'great' : 'good') : found === diffs - 1 ? 'fair' : 'bad'
-          r.answer((100 / 3) * (found / diffs), grade, 1300, ids, all ? 'up' : found >= diffs - 1 ? 'keep' : 'miss')
-        }}
-      />
-    </Stage>
-  )
-}
 
 /* ---------- 商品神経衰弱 ---------- */
 

@@ -2982,7 +2982,7 @@ a.btn {
   font-weight: 900;
 }
 /* 練習中は、押すところをゆっくり光らせる */
-.stage.practice :is(.tile, .cell, .card-btn, .case, .sweeper:not(:has(.sel)) .sw.frost, .sw-act:not(:disabled), .fr:not(:disabled), .nori-opt:not(:disabled), .cube-btn:not(:disabled), .tg.can, .tg.pick, .letters button, .ts-col button, .wallet-grid .money, .value-card, .checkout:not(:disabled), .btn.play:not(:disabled)) {
+.stage.practice :is(.tile, .cell, .card-btn, .case, .sweeper:not(:has(.sel)) .sw.frost, .sw-act:not(:disabled), .fr:not(:disabled), .nori-opt:not(:disabled), .mirror-opt:not(:disabled), .cube-btn:not(:disabled), .tg.can, .tg.pick, .letters button, .ts-col button, .wallet-grid .money, .value-card, .checkout:not(:disabled), .btn.play:not(:disabled)) {
   animation: guide 1.6s ease-in-out infinite;
 }
 @keyframes guide {
@@ -3785,4 +3785,117 @@ img.picon.photo {
 .coupon.free.got {
   background: var(--paper);
   box-shadow: inset 0 0 0 2px var(--line);
+}
+
+/* ===== 間違い探し（回した形から裏返しを選ぶ） ===== */
+.mirror-target {
+  display: grid;
+  place-items: center;
+  padding: 6px 10px 10px;
+  border-radius: 18px;
+  background: var(--frost);
+  box-shadow: inset 0 0 0 2px var(--line);
+}
+.mirror-target svg {
+  width: min(44vw, 170px);
+  height: auto;
+}
+/* 冷凍庫の引き出し */
+.drawer {
+  position: relative;
+  background: linear-gradient(180deg, #f4fbfe 0%, #dcedf5 100%);
+}
+.mirror-target.drawer {
+  padding-top: 16px;
+  box-shadow: inset 0 0 0 2px var(--line), inset 0 -6px 0 #c3dbe6;
+}
+.drawer-handle {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 64px;
+  height: 7px;
+  margin-left: -32px;
+  border-radius: 4px;
+  background: #9cc3d6;
+}
+/* 素材：チーズ・板チョコ・氷 */
+.mm-shadow rect {
+  fill: rgba(23, 54, 74, 0.16);
+}
+.mm-edge {
+  fill: none;
+  stroke-width: 0.07;
+  stroke-linecap: round;
+}
+.m-cheese .mm-body rect {
+  fill: #f7cf4d;
+}
+.m-cheese .mm-deco {
+  fill: #e2a92a;
+}
+.m-cheese .mm-edge {
+  stroke: #c98a12;
+}
+.m-choco .mm-body rect {
+  fill: #6b3f22;
+}
+.m-choco .mm-deco {
+  fill: #845131;
+  stroke: #4e2a14;
+  stroke-width: 0.04;
+}
+.m-choco .mm-edge {
+  stroke: #3f2210;
+}
+.m-ice .mm-body rect {
+  fill: #b9e4f4;
+}
+.m-ice .mm-deco {
+  fill: #ffffff;
+  opacity: 0.85;
+}
+.m-ice .mm-edge {
+  stroke: #5fa9cc;
+}
+.mirror-shape {
+  transition: transform 1.2s ease-in-out;
+}
+.mirror-opts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+.mirror-opts.n4 {
+  grid-template-columns: repeat(2, 1fr);
+}
+.mirror-opt {
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 2px var(--line);
+}
+.mirror-opt svg {
+  width: 100%;
+  max-height: 120px;
+}
+.mirror-opts.n4 .mirror-opt svg {
+  max-height: 130px;
+}
+.mirror-opt.right {
+  box-shadow: inset 0 0 0 4px #2f8a3a;
+}
+.mirror-opt.wrong {
+  box-shadow: inset 0 0 0 4px var(--red);
+  opacity: 0.6;
+}
+.mirror-opt:not(:disabled):active {
+  transform: scale(0.96);
+}
+.mirror-hud {
+  justify-content: center;
+  min-height: 1.6em;
+  color: var(--red);
 }
