@@ -423,20 +423,6 @@ button:focus-visible {
   border-color: var(--red);
   border-style: dashed;
 }
-.month {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.month p {
-  font-size: 14px;
-  color: var(--ink-soft);
-}
-.month b {
-  color: var(--ink);
-  font-weight: 900;
-  font-size: 15px;
-}
 .bar {
   height: 8px;
   border-radius: 4px;

@@ -4,10 +4,10 @@ import { Thumb } from '../components/Pack'
 import { PIcon } from '../components/PIcon'
 import { QrIcon, Snow, TicketIcon } from '../components/Icons'
 import { Sheet } from '../components/Sheet'
-import { BANNER, CARD_SIZE, MONTH_BONUS_TICKETS, WEEK_BONUS_STAMPS } from '../data/config'
+import { BANNER, CARD_SIZE, WEEK_BONUS_STAMPS } from '../data/config'
 import { gameById } from '../data/games'
 import { PRODUCTS, productById, purchaseStamps } from '../data/products'
-import { dateKey, daysInMonth, fromKey, jpDate, mdLabel, WEEK_LABELS, weekDays } from '../lib/date'
+import { dateKey, fromKey, jpDate, mdLabel, WEEK_LABELS, weekDays } from '../lib/date'
 import { sfx } from '../lib/sfx'
 import { canClaimFree, clearedToday, purchase, purchaseLeft, ticketExpiries, today, todayKey, useStore } from '../store'
 
@@ -35,15 +35,10 @@ export function Home({ fresh, onFresh, onPlay, onProduct, onCoupon }: Props) {
 
   const week = weekDays(now)
   const weekLeft = week.filter((d) => !state.clearedDays.includes(dateKey(d))).length
-  // 今週・今月すでに逃した日があるか。始めたばかりの人には「来週から」「来月から」と案内する
+  // 今週すでに逃した日があるか。始めたばかりの人には「来週から」と案内する
   const firstDay = [...state.clearedDays].sort()[0] ?? key
   const weekMissed = week.some((d) => dateKey(d) < key && !state.clearedDays.includes(dateKey(d)))
   const startedThisWeek = firstDay >= dateKey(week[0])
-  const startedThisMonth = firstDay >= `${key.slice(0, 7)}-01`
-  const month = key.slice(0, 7)
-  const monthCleared = state.clearedDays.filter((k) => k.startsWith(month)).length
-  const monthTotal = daysInMonth(now)
-  const monthMissed = now.getDate() - 1 - (monthCleared - (cleared ? 1 : 0)) > 0
   const left = purchaseLeft(state)
   const expiring = ticketExpiries(state).find((x) => x.warn)
 
@@ -184,19 +179,6 @@ export function Home({ fresh, onFresh, onPlay, onProduct, onCoupon }: Props) {
                   ? `来週から 毎日でスタンプ+${WEEK_BONUS_STAMPS}`
                   : '毎日ボーナスは来週また挑戦'
                 : `あと${weekLeft}日で スタンプ+${WEEK_BONUS_STAMPS}`}
-          </p>
-        </div>
-        <div className="month">
-          <div className="bar">
-            <i style={{ width: `${(monthCleared / monthTotal) * 100}%` }} />
-          </div>
-          <p>
-            今月 <b>{monthCleared}</b>/{monthTotal}日
-            {monthMissed
-              ? startedThisMonth
-                ? `　来月から 毎日つづけるとチケット+${MONTH_BONUS_TICKETS}`
-                : '　毎日ボーナスは来月また挑戦'
-              : `　毎日つづけるとチケット+${MONTH_BONUS_TICKETS}`}
           </p>
         </div>
 

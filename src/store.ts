@@ -8,7 +8,6 @@ import {
   COUPONS,
   couponApplies,
   LOTTERY,
-  MONTH_BONUS_TICKETS,
   NEW_GAME_EVERY,
   PURCHASE_STAMPS_PER_WEEK,
   seasonEnd,
@@ -23,7 +22,7 @@ import {
 } from './data/config'
 import { DEFAULT_GAME_PRODUCTS, GAMES, NEW_GAME_ORDER, gameById } from './data/games'
 import { PRODUCTS, productById, purchaseStamps, type Product } from './data/products'
-import { addDays, dateKey, daysInMonth, weekDays } from './lib/date'
+import { addDays, dateKey, weekDays } from './lib/date'
 
 export type GameRecord = { best: number; plays: number; last: number }
 export type OwnedCoupon = { uid: string; couponId: string; issued: string; expires: string; used: boolean; code: string }
@@ -61,7 +60,6 @@ export type State = {
   purchase: { week: string; count: number }
   coupons: OwnedCoupon[]
   weekBonus: string[]
-  monthBonus: string[]
   gameProducts: Record<string, string[]>
   /** showLevel：脳トレ中にいまのレベルを出すか（試しに表示。省略時は出す） */
   settings: { big: boolean; sound: boolean; showLevel?: boolean }
@@ -91,7 +89,6 @@ export const initialState = (): State => ({
   purchase: { week: '', count: 0 },
   coupons: [],
   weekBonus: [],
-  monthBonus: [],
   gameProducts: {},
   settings: { big: false, sound: false, showLevel: true },
   dayOffset: 0,
@@ -290,12 +287,6 @@ export function claimDaily(s: State, prize: Prize): { rewards: Reward[]; stampsA
     s.weekBonus.push(wk)
     stamps += WEEK_BONUS_STAMPS
     rewards.push({ kind: 'stamp', text: `1週間毎日ボーナス：スタンプ ${WEEK_BONUS_STAMPS}個` })
-  }
-  const month = key.slice(0, 7)
-  if (!s.monthBonus.includes(month) && s.clearedDays.filter((k) => k.startsWith(month)).length === daysInMonth(d)) {
-    s.monthBonus.push(month)
-    addTickets(s, MONTH_BONUS_TICKETS)
-    rewards.push({ kind: 'ticket', text: `1か月毎日ボーナス：交換チケット ${MONTH_BONUS_TICKETS}枚` })
   }
   const full = addStamps(s, stamps)
   if (full > 0) rewards.push({ kind: 'ticket', text: `カードがいっぱい：交換チケット ${full}枚` })

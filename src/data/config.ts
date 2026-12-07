@@ -8,9 +8,6 @@ export const CARD_SIZE = 10
 /** 月〜日を毎日クリアしたときのボーナススタンプ */
 export const WEEK_BONUS_STAMPS = 1
 
-/** その月を毎日クリアしたときのボーナスチケット */
-export const MONTH_BONUS_TICKETS = 1
-
 /** はじめて今日の脳トレをクリアしたときのボーナススタンプ */
 export const WELCOME_STAMPS = 2
 
@@ -110,4 +107,4 @@ export const ODDONE_LATE: 'color' | 'flip' = 'color'
 /** 冷凍庫脳年齢：100点で20歳、0点で55歳 */
 export const brainAge = (score: number) => Math.round(20 + (100 - score) * 0.35)
 
-export const APP_VERSION = '1.17.1'
+export const APP_VERSION = '1.17.2'
