@@ -10,7 +10,7 @@
 const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 
 /** お礼コードの組み合わせに混ぜる文字列（お試し版なので、ただの目印） */
-const SALT = 'kaitou-referral-v1'
+const SALT = 'noutore-referral-v1'
 
 const val = (c: string) => ABC.indexOf(c)
 
