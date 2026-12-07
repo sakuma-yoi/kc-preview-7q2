@@ -41,6 +41,8 @@ const PLACE_BY_FILE = {
   'src/games/common.tsx': '脳トレ共通',
   'src/games/money.tsx': '脳トレ：お釣りマスター',
   'src/games/cube.tsx': '脳トレ：フローズンキューブ',
+  'src/games/mirror.tsx': '脳トレ：間違い探し',
+  'src/components/Referral.tsx': 'お友達紹介',
   'src/lib/date.ts': '日付・曜日の表示',
   'src/lib/util.ts': '値段・時間の表示',
   'src/catalog/private.ts': '商品（本物・公開しない）',
