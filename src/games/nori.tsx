@@ -117,13 +117,17 @@ function Opened({ d, id, animate = false }: { d: Design; id: string; animate?: b
   )
 }
 
-/** 折った海苔（扇）。先を下にして立てる。両側の辺は折り目（点線） */
+/**
+ * 折った海苔（扇）。先を下にして立てる。両側の辺は折り目（点線）
+ * 枠は扇がちょうど入る大きさで、余白は影と線の太さのぶんだけ。k だけで決める（外形では変えない）ので、選択肢はどれも同じ縮尺
+ */
 function Folded({ d, id }: { d: Design; id: string }) {
   const a = Math.PI / d.k
   const [ex, ey] = pt(1.02, a)
-  const w = Math.max(0.35, Math.sin(a / 2)) * R * 1.1
+  const pad = 4
+  const w = 1.02 * R * Math.sin(a / 2) + pad
   return (
-    <svg viewBox={`${-w} ${-R * 1.06} ${w * 2} ${R * 1.14}`} aria-hidden="true">
+    <svg viewBox={`${(-w).toFixed(2)} ${(-R * 1.02 - pad).toFixed(2)} ${(w * 2).toFixed(2)} ${(R * 1.02 + pad * 2).toFixed(2)}`} aria-hidden="true">
       <g transform={`rotate(${(-deg(a) / 2).toFixed(2)})`}>
         <polygon points={wedgePoints(d)} className="nori back" transform="translate(2.5 2.5)" />
         <Wedge d={d} id={id} />
