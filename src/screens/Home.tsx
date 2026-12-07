@@ -4,7 +4,7 @@ import { Thumb } from '../components/Pack'
 import { PIcon } from '../components/PIcon'
 import { QrIcon, Snow, TicketIcon } from '../components/Icons'
 import { Sheet } from '../components/Sheet'
-import { BANNER, CARD_SIZE, WEEK_BONUS_STAMPS } from '../data/config'
+import { BANNER, CARD_SIZE, PURCHASE_STAMPS_PER_WEEK } from '../data/config'
 import { gameById } from '../data/games'
 import { PRODUCTS, productById, purchaseStamps } from '../data/products'
 import { dateKey, fromKey, jpDate, mdLabel, WEEK_LABELS, weekDays } from '../lib/date'
@@ -40,6 +40,7 @@ export function Home({ fresh, onFresh, onPlay, onProduct, onCoupon }: Props) {
   const weekMissed = week.some((d) => dateKey(d) < key && !state.clearedDays.includes(dateKey(d)))
   const startedThisWeek = firstDay >= dateKey(week[0])
   const left = purchaseLeft(state)
+  const got = PURCHASE_STAMPS_PER_WEEK - left
   const expiring = ticketExpiries(state).find((x) => x.warn)
 
   const buy = (id: string) => {
@@ -48,7 +49,7 @@ export function Home({ fresh, onFresh, onPlay, onProduct, onCoupon }: Props) {
     if (got.stamps === 0) return
     sfx('stamp')
     onFresh(got.stamps)
-    toast(got.tickets > 0 ? 'カードがいっぱい！交換チケットを1枚もらいました' : `スタンプを${got.stamps}個押しました`)
+    toast(got.tickets > 0 ? 'スタンプが10個たまった！　ゲット：チケット×1' : `スタンプ×${got.stamps}`)
   }
 
   return (
@@ -70,7 +71,7 @@ export function Home({ fresh, onFresh, onPlay, onProduct, onCoupon }: Props) {
       )}
       {canClaimFree(state) && (
         <button className="ticket-alert free" onClick={onCoupon}>
-          <p>🎁 今月の無料クーポンがもらえます。クーポン画面からどうぞ</p>
+          <p>🎁 今月の無料クーポンがもらえます。</p>
           <span aria-hidden="true">›</span>
         </button>
       )}
@@ -109,7 +110,7 @@ export function Home({ fresh, onFresh, onPlay, onProduct, onCoupon }: Props) {
             <button className="btn ghost" onClick={() => onPlay(game.id, true)}>
               もう一度あそぶ
             </button>
-            <p className="door-note">スタンプくじは、あした また引けます</p>
+            <p className="door-note">スタンプくじ・済</p>
           </>
         ) : (
           <>
@@ -173,19 +174,19 @@ export function Home({ fresh, onFresh, onPlay, onProduct, onCoupon }: Props) {
           </ul>
           <p>
             {weekLeft === 0
-              ? '今週は毎日クリア！'
+              ? '週間ボーナス達成！'
               : weekMissed
                 ? startedThisWeek
-                  ? `来週から 毎日でスタンプ+${WEEK_BONUS_STAMPS}`
+                  ? '週間ボーナス達成ならず…'
                   : '毎日ボーナスは来週また挑戦'
-                : `あと${weekLeft}日で スタンプ+${WEEK_BONUS_STAMPS}`}
+                : `今週：${week.length - weekLeft}／${week.length}　完了`}
           </p>
         </div>
 
         <button className="btn qr" onClick={() => setBuying(true)}>
           <QrIcon size={22} />
-          商品を買ったらスタンプ
-          <small>今週あと{left}個</small>
+          対象商品のバーコードスキャンでスタンプゲット
+          <small>今週：{got}／{PURCHASE_STAMPS_PER_WEEK}　獲得済み</small>
         </button>
       </section>
 
@@ -207,13 +208,7 @@ export function Home({ fresh, onFresh, onPlay, onProduct, onCoupon }: Props) {
       {buying && (
         <Sheet title="買った商品をえらぶ" onClose={() => setBuying(false)}>
           <p className="note">
-            {left > 0 ? (
-              <>
-                今週あと<b>{left}</b>個もらえます。
-              </>
-            ) : (
-              '今週の分は受け取り済みです。来週の月曜日からまたもらえます。'
-            )}
+            今週：<b>{got}</b>／{PURCHASE_STAMPS_PER_WEEK}　獲得済み
             <br />
             <small>本番ではカメラでQRコードを読み取ります（試作版は一覧からえらびます）。</small>
           </p>

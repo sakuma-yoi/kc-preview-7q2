@@ -105,7 +105,7 @@ export function Play({ gameId, daily, back, onExit, onProduct }: Props) {
                 setPhase('practiceDone')
               }}
             >
-              練習をとばす
+              スキップ
             </button>
           )}
         </header>
@@ -131,7 +131,7 @@ export function Play({ gameId, daily, back, onExit, onProduct }: Props) {
                   ? 'やり方がわからなくなったら、「もう一度練習する」でいつでも練習できます。'
                   : 'だいじょうぶ。やり方がわかれば本番でできます。'}
             </p>
-            <p className="note">本番は全{game.questions}問です。正解が続くと、少しずつ難しくなります。</p>
+            <p className="note">全{game.questions}問</p>
             <button
               className="btn play"
               onClick={() => {
@@ -336,7 +336,7 @@ export function Play({ gameId, daily, back, onExit, onProduct }: Props) {
         <h2>{game.name}</h2>
         <p className="rule">
           {game.rule}
-          <small>点数は「正確さ70点＋速さ30点」。正解した問題の商品が、図鑑に登録されます。</small>
+          <small>正確さと速さがカギ！</small>
         </p>
 
         {/* 商品を使わない脳トレ（計量カップなど）では出さない */}
@@ -369,7 +369,7 @@ export function Play({ gameId, daily, back, onExit, onProduct }: Props) {
           </section>
         )}
 
-        {needPractice && <p className="practice-note">はじめに、練習問題を1問やってみます（点数には入りません）</p>}
+        {needPractice && <p className="practice-note">まずは例題で練習！</p>}
         <button
           className="btn play"
           onClick={() => {

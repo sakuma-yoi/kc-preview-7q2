@@ -139,7 +139,7 @@ export function Stage({ r, question, coach, children }: StageProps) {
       )}
       <div className="stage-top">
         <span className="q-no">
-          {practice ? '練習問題' : <>第{r.round + 1}問<small> / 全{r.total}問</small></>}
+          {practice ? '例題' : <>第{r.round + 1}問<small> / 全{r.total}問</small></>}
           {showLevel && (
             <span className="lv-chip" key={r.level}>
               レベル {r.level + 1}

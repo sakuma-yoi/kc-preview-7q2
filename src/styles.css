@@ -388,10 +388,11 @@ button:focus-visible {
 }
 .streak p {
   flex: 1;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
+  min-width: 0;
   text-align: right;
-  white-space: nowrap;
+  word-break: auto-phrase;
 }
 .week {
   display: flex;
@@ -442,6 +443,7 @@ button:focus-visible {
   color: var(--freeze-deep);
   flex-wrap: wrap;
   padding: 6px 12px;
+  word-break: auto-phrase;
 }
 .btn.qr small {
   font-size: 14px;

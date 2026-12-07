@@ -26,7 +26,7 @@ export function Games({ onPlay, onHome }: Props) {
         <button className="news" onClick={onHome} disabled={toNew > 0}>
           {toNew === 0 ? (
             <>
-              <b>あたらしい脳トレ</b>が届いています。今日の脳トレでクリアすると、いつでも遊べます ›
+              <b>あたらしい脳トレ</b>出現！
             </>
           ) : (
             <>
