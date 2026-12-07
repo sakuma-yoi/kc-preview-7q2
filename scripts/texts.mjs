@@ -117,6 +117,72 @@ function nearestName(node) {
   return ''
 }
 
+/** JSX の文字の見え方（React と同じ：改行をふくむ空白は消え、行は1つの空白でつながる） */
+function jsxClean(raw) {
+  const lines = raw.split(/\r\n|\n|\r/)
+  let last = 0
+  lines.forEach((l, i) => /[^ \t]/.test(l) && (last = i))
+  let out = ''
+  lines.forEach((line, i) => {
+    let t = line.replace(/\t/g, ' ')
+    if (i !== 0) t = t.replace(/^[ ]+/, '')
+    if (i !== lines.length - 1) t = t.replace(/[ ]+$/, '')
+    if (t) {
+      if (i !== last) t += ' '
+      out += t
+    }
+  })
+  return out
+}
+
+/** 文の中に入れたままにする、小さな飾りの要素（<b>…</b> など） */
+const INLINE = new Set(['b', 'strong', 'small', 'i', 'em', 'u', 's', 'mark'])
+const hasJsx = (n) => {
+  if (!n || typeof n !== 'object') return false
+  if (n.type === 'JSXElement' || n.type === 'JSXFragment') return true
+  return children(n).some(hasJsx)
+}
+const tagName = (el, src) => src.slice(el.openingElement.name.start, el.openingElement.name.end)
+const isInline = (el, src) => INLINE.has(tagName(el, src)) && !el.children.some((c) => c.type === 'JSXElement' && tagName(c, src) !== 'br')
+
+/**
+ * JSX の要素の中を、ひとつながりの文に分ける。文字と {数字など} と <b>…</b> がならんでいるところが1つの文。
+ * {…} や <b>…</b> は〔1〕〔2〕…の目印にする（<b> の中の文字は、べつの行になる）
+ */
+function jsxRuns(el, src) {
+  const runs = []
+  let cur = []
+  const flush = () => {
+    if (cur.length) runs.push(cur)
+    cur = []
+  }
+  for (const c of el.children) {
+    if (c.type === 'JSXText') cur.push({ t: 'text', node: c })
+    else if (c.type === 'JSXExpressionContainer') {
+      if (c.expression.type === 'JSXEmptyExpression') continue
+      if (hasJsx(c.expression)) flush()
+      else cur.push({ t: 'mark', node: c })
+    } else if (c.type === 'JSXElement' && isInline(c, src)) cur.push({ t: 'mark', node: c })
+    else flush()
+  }
+  flush()
+  const out = []
+  for (const run of runs) {
+    // 前後の空白だけの文字はのぞく
+    while (run.length && run[0].t === 'text' && !jsxClean(run[0].node.value).trim()) run.shift()
+    while (run.length && run[run.length - 1].t === 'text' && !jsxClean(run[run.length - 1].node.value).trim()) run.pop()
+    if (!run.length) continue
+    let n = 0
+    const text = run
+      .map((p) => (p.t === 'text' ? jsxClean(p.node.value) : `〔${++n}〕`))
+      .join('')
+      .trim()
+    if (!JA.test(text.replace(/〔\d+〕/g, '')) || KEYWORDS.has(text)) continue
+    out.push({ parts: run, text })
+  }
+  return out
+}
+
 const propName = (n, src) => (n.key ? (n.key.type === 'Identifier' ? n.key.name : n.key.type === 'StringLiteral' ? n.key.value : src.slice(n.key.start, n.key.end)) : '')
 
 /** そのファイルの文章を、出てくる順に集める */
@@ -180,9 +246,25 @@ function extractFile(file) {
         kind = node.expressions.length ? 'tpl' : 'str'
         exprs = node.expressions.map((e) => src.slice(e.start, e.end))
       }
-    } else if (node.type === 'JSXText') {
-      const t = clean(node.value)
-      if (JA.test(t) && !KEYWORDS.has(t)) ((text = t), (kind = 'jsx'))
+    } else if (node.type === 'JSXElement' || node.type === 'JSXFragment') {
+      // 要素の中の文（文字と {数字など} のならび）を、1つずつの行にする
+      for (const g of jsxRuns(node, src)) {
+        const first = g.parts[0].node
+        const last = g.parts[g.parts.length - 1].node
+        const ctx = jsxContext(node, src)
+        items.push({
+          node: { start: first.start, end: last.end, loc: first.loc },
+          kind: 'group',
+          src,
+          parts: g.parts,
+          text: g.text,
+          exprs: [],
+          marks: g.parts.filter((p) => p.t === 'mark').length,
+          context: ctx && ctx !== clean(g.text.replace(/〔\d+〕/g, '{…}')) ? ctx : '',
+          place: placeOf(node),
+          line: first.loc.start.line,
+        })
+      }
     }
     if (text !== null) {
       const ctx = contextOf(node)
@@ -208,7 +290,7 @@ function extractAll() {
   const rows = []
   for (const file of listFiles()) {
     const { items } = extractFile(file)
-    items.forEach((it, i) => rows.push({ key: `${file}#${i + 1}`, place: it.place, text: it.text, context: it.context, line: it.line, marks: it.exprs.length }))
+    items.forEach((it, i) => rows.push({ key: `${file}#${i + 1}`, place: it.place, text: it.text, context: it.context, line: it.line, marks: it.marks ?? it.exprs.length }))
   }
   rows.push(...extractJson('src/brand.json'), ...extractJson('src/brand.private.json'))
   return rows
@@ -225,11 +307,58 @@ function encode(it, after) {
     const body = t.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${')
     return { code: '`' + body.replace(/〔(\d+)〕/g, (_, n) => '${' + it.exprs[Number(n) - 1] + '}') + '`' }
   }
+  if (it.kind === 'group') {
+    const marks = it.parts.filter((p) => p.t === 'mark')
+    const need = marks.map((_, i) => `〔${i + 1}〕`)
+    const got = t.match(/〔\d+〕/g) ?? []
+    if (need.slice().sort().join() !== got.slice().sort().join()) return { error: `〔1〕などの目印（${need.join('')}）は、消さずに1回ずつ残してください` }
+    if (/[{}<>]/.test(t)) return { error: '{ } < > の文字は使えません' }
+    const src = it.src
+    return { code: t.trim().replace(/〔(\d+)〕/g, (_, n) => src.slice(marks[Number(n) - 1].node.start, marks[Number(n) - 1].node.end)) }
+  }
   if (/[{}<>]/.test(t)) return { error: '{ } < > の文字は使えません' }
   return { code: t }
 }
 
+/** 直した文章を書きもどす。まず1つずつの文字（'…' や `…`）、そのあとで画面の文（{…} をふくむ）。文の中の {…} に文字があっても、先に直したものが残るように */
 function apply(edits) {
+  const report = { done: [], skipped: [] }
+  const isGroup = (e) => groupKeys.has(e.key)
+  const groupKeys = new Set()
+  for (const e of edits) {
+    const [file, n] = e.key.split('#')
+    if (file.endsWith('.json') || !fs.existsSync(path.join(ROOT, file))) continue
+    const it = extractFile(file).items[Number(n) - 1]
+    if (it && it.kind === 'group' && it.text === e.before) groupKeys.add(e.key)
+    else if (!it || it.text !== e.before) {
+      const same = extractFile(file).items.filter((x) => x.text === e.before)
+      if (same.length === 1 && same[0].kind === 'group') groupKeys.add(e.key)
+    }
+  }
+  const add = (r) => (report.done.push(...r.done), report.skipped.push(...r.skipped))
+  add(applyPass(edits.filter((e) => !isGroup(e))))
+  // 文の中に文があるとき（<b>…</b> の中など）は、内側から順に直す
+  let pending = edits.filter((e) => isGroup(e) && e.after && e.after !== e.before)
+  for (let round = 0; pending.length && round < 8; round++) {
+    const span = (e) => {
+      const [file, n] = e.key.split('#')
+      const items = extractFile(file).items
+      let it = items[Number(n) - 1]
+      if (!it || it.text !== e.before) it = items.filter((x) => x.text === e.before).length === 1 ? items.find((x) => x.text === e.before) : null
+      return it ? { file, start: it.node.start, end: it.node.end } : null
+    }
+    const spans = new Map(pending.map((e) => [e, span(e)]))
+    const inner = pending.filter((e) => {
+      const a = spans.get(e)
+      return !a || !pending.some((o) => o !== e && spans.get(o) && spans.get(o).file === a.file && spans.get(o).start >= a.start && spans.get(o).end <= a.end)
+    })
+    add(applyPass(inner))
+    pending = pending.filter((e) => !inner.includes(e))
+  }
+  return report
+}
+
+function applyPass(edits) {
   const byFile = new Map()
   const report = { done: [], skipped: [] }
   for (const e of edits) {
@@ -277,11 +406,11 @@ function apply(edits) {
         continue
       }
       let { start, end } = it.node
-      if (it.kind === 'jsx') {
+      if (it.kind === 'group') {
         // まわりの空白・改行はそのまま残す
         const raw = src.slice(start, end)
-        start += raw.match(/^\s*/)[0].length
-        end -= raw.match(/\s*$/)[0].length
+        if (it.parts[0].t === 'text') start += raw.match(/^\s*/)[0].length
+        if (it.parts[it.parts.length - 1].t === 'text') end -= raw.match(/\s*$/)[0].length
       }
       reps.push({ start, end, code: r.code })
       report.done.push(e.key)
