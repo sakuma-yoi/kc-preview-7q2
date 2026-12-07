@@ -51,6 +51,13 @@ export const FREE_COUPON_ID = 'c20'
 export const couponApplies = (c: CouponDef, p: { type: string; isNew?: boolean }) =>
   c.target === 'frozen' ? p.type === '冷凍' : c.target === 'chilled' ? p.type === 'チルド' : !!p.isNew
 
+/** お友達紹介（お試し版）：紹介した人・紹介された人がそれぞれもらう交換チケット */
+export const REFERRAL_TICKETS = 1
+/** 紹介コードを入れられるのは、アプリを使いはじめてから何日目までか */
+export const REFERRAL_DAYS = 14
+/** 紹介した人がお礼のチケットを受け取れる、友達の人数の上限 */
+export const REFERRAL_MAX = 5
+
 /** クーポンの有効期限（交換からの日数） */
 export const COUPON_DAYS = 30
 /** 「まもなく期限」と表示する残り日数 */

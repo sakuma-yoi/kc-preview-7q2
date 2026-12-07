@@ -6,7 +6,8 @@ import { APP_VERSION } from '../data/config'
 import { allowedInGame, DEFAULT_GAME_PRODUCTS, GAMES, NEW_GAME_ORDER } from '../data/games'
 import { PRODUCTS } from '../data/products'
 import { jpDate } from '../lib/date'
-import { addStamps, addTickets, initialState, productsFor, today, useStore } from '../store'
+import { formatCode, newReferralCode, thanksCode } from '../lib/refcode'
+import { addStamps, addTickets, initialState, productsFor, today, todayKey, useStore } from '../store'
 
 function Toggle({ id, label, on, onChange }: { id: string; label: string; on: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -22,6 +23,7 @@ export function Settings({ onClose }: { onClose: () => void }) {
   const { state, update, toast } = useStore()
   const [editGame, setEditGame] = useState(GAMES[0].id)
   const [wipe, setWipe] = useState(false)
+  const [testCode, setTestCode] = useState('')
 
   const game = GAMES.find((g) => g.id === editGame)!
   const current = productsFor(state, editGame).map((p) => p.id)
@@ -57,6 +59,7 @@ export function Settings({ onClose }: { onClose: () => void }) {
           <li>ホームの「今日の脳トレ」を毎日1回クリアします。温めを待つ1〜2分で遊べます。</li>
           <li>クリアするとスタンプくじが引け、スタンプカードにスタンプがたまります。</li>
           <li>スタンプ10個で交換チケット1枚。チケットはクーポンと交換できます。</li>
+          <li>クーポンの画面の「お友達紹介」で、紹介した人も、された人も交換チケットがもらえます。</li>
           <li>ときどき「あたらしい脳トレ」が届きます。クリアすると、いつでも遊べるようになります。</li>
           <li>脳トレで出会った商品は、図鑑に登録されます。</li>
           <li>はじめて遊ぶ脳トレと、今日の脳トレでは、本番の前に練習問題が1問あります（とばせます）。</li>
@@ -109,6 +112,27 @@ export function Settings({ onClose }: { onClose: () => void }) {
             脳トレを全部開放
           </button>
         </div>
+
+        <h3>お友達紹介（試験用）</h3>
+        <p>1台で試すための、友達の紹介コードと、自分あてのお礼コードを作ります。</p>
+        <div className="ops-row">
+          <button onClick={() => setTestCode(`友達の紹介コード：${formatCode(newReferralCode())}`)}>友達の紹介コードを作る</button>
+          <button onClick={() => setTestCode(`自分あてのお礼コード：${formatCode(thanksCode(state.referral.code, newReferralCode()))}`)}>
+            自分あてのお礼コードを作る
+          </button>
+          <button
+            onClick={() => {
+              update((s) => {
+                s.referral = { ...s.referral, usedCode: null, thanks: null, friends: [] }
+                s.startedOn = todayKey(s)
+              })
+              setTestCode('紹介のデータを消しました（使いはじめた日も今日に）')
+            }}
+          >
+            紹介のデータを消す
+          </button>
+        </div>
+        {testCode && <p className="ops-code">{testCode}</p>}
 
         <h3>ゲームごとの商品</h3>
         <select id="ops-game" value={editGame} onChange={(e) => setEditGame(e.target.value)} aria-label="脳トレをえらぶ">

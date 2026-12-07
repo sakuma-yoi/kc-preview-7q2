@@ -2,6 +2,8 @@ import BRAND from '#brand'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { BookIcon, GameIcon, GearIcon, HomeIcon, TicketIcon } from './components/Icons'
 import { ProductDetail } from './components/ProductDetail'
+import { ReferralSheet } from './components/Referral'
+import { normalize } from './lib/refcode'
 import { setSfxEnabled } from './lib/sfx'
 import { Coupon } from './screens/Coupon'
 import { Games } from './screens/Games'
@@ -12,6 +14,20 @@ import { Zukan } from './screens/Zukan'
 import { ensureDaily, load, save, StoreContext, ticketExpiries, type State, type Store } from './store'
 
 type Tab = 'home' | 'games' | 'zukan' | 'coupon'
+
+/** 紹介の招待リンク（?ref=コード）から開いたときのコード。読んだらアドレスから消す */
+function refFromUrl() {
+  try {
+    const url = new URL(location.href)
+    const ref = url.searchParams.get('ref')
+    if (!ref) return null
+    url.searchParams.delete('ref')
+    history.replaceState(history.state, '', url)
+    return normalize(ref)
+  } catch {
+    return null
+  }
+}
 
 const TABS: { id: Tab; label: string; Icon: typeof HomeIcon }[] = [
   { id: 'home', label: 'ホーム', Icon: HomeIcon },
@@ -60,14 +76,19 @@ export default function App() {
   const [play, setPlay] = useState<{ gameId: string; daily: boolean } | null>(null)
   const [product, setProduct] = useState<string | null>(null)
   const [settings, setSettings] = useState(false)
+  /** お友達紹介の画面（null＝閉じている。文字は入れておく紹介コード） */
+  const [referral, setReferral] = useState<string | null>(() => {
+    const ref = refFromUrl()
+    return ref && !state.referral.usedCode ? ref : null
+  })
   const [fresh, setFresh] = useState(0)
   const [back, setBack] = useState(0)
 
   // 端末の「戻る」でアプリが閉じないよう、開いているものを1つずつ閉じる
-  const ui = useRef({ tab, play, product, settings })
-  ui.current = { tab, play, product, settings }
+  const ui = useRef({ tab, play, product, settings, referral })
+  ui.current = { tab, play, product, settings, referral }
   const guard = useRef(false)
-  const closable = !!(play || product || settings || tab !== 'home')
+  const closable = !!(play || product || settings || referral !== null || tab !== 'home')
   const pushGuard = () => {
     if (guard.current) return
     try {
@@ -85,6 +106,7 @@ export default function App() {
       guard.current = false
       const c = ui.current
       if (c.product) setProduct(null)
+      else if (c.referral !== null) setReferral(null)
       else if (c.settings) setSettings(false)
       else if (c.play) setBack((n) => n + 1)
       else if (c.tab !== 'home') {
@@ -93,7 +115,7 @@ export default function App() {
       }
       window.setTimeout(() => {
         const n = ui.current
-        if (n.play || n.product || n.settings || n.tab !== 'home') pushGuard()
+        if (n.play || n.product || n.settings || n.referral !== null || n.tab !== 'home') pushGuard()
       }, 0)
     }
     window.addEventListener('popstate', onPop)
@@ -156,7 +178,7 @@ export default function App() {
               )}
               {tab === 'games' && <Games onPlay={(gameId, daily) => setPlay({ gameId, daily })} onHome={() => go('home')} />}
               {tab === 'zukan' && <Zukan onProduct={setProduct} />}
-              {tab === 'coupon' && <Coupon onProduct={setProduct} />}
+              {tab === 'coupon' && <Coupon onProduct={setProduct} onReferral={() => setReferral('')} />}
             </main>
 
             <nav className="tabbar" aria-label="メニュー">
@@ -172,6 +194,7 @@ export default function App() {
         )}
 
         {settings && <Settings onClose={() => setSettings(false)} />}
+        {referral !== null && <ReferralSheet prefill={referral} onClose={() => setReferral(null)} />}
         {product && <ProductDetail id={product} onClose={() => setProduct(null)} />}
         {toastMsg && (
           <div className="toast" role="status">

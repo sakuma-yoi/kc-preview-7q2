@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { TicketIcon } from '../components/Icons'
 import { Sheet } from '../components/Sheet'
 import { Thumb } from '../components/Pack'
-import { CARD_SIZE, COUPON_DAYS, FREE_COUPON_ID, COUPON_SOON_DAYS, couponApplies, COUPONS, SEASON_MONTHS, seasonLabel, seasonOf, type CouponDef } from '../data/config'
+import { CARD_SIZE, COUPON_DAYS, FREE_COUPON_ID, COUPON_SOON_DAYS, couponApplies, COUPONS, REFERRAL_TICKETS, SEASON_MONTHS, seasonLabel, seasonOf, type CouponDef } from '../data/config'
 import { PRODUCTS } from '../data/products'
 import { sfx } from '../lib/sfx'
 import { mdLabel } from '../lib/date'
@@ -51,7 +51,7 @@ function Targets({ def, onProduct }: { def: CouponDef; onProduct: (id: string) =
   )
 }
 
-export function Coupon({ onProduct }: { onProduct: (id: string) => void }) {
+export function Coupon({ onProduct, onReferral }: { onProduct: (id: string) => void; onReferral: () => void }) {
   const { state, update, toast } = useStore()
   const [tab, setTab] = useState<'get' | 'mine'>('get')
   const [confirm, setConfirm] = useState<CouponDef | null>(null)
@@ -134,6 +134,16 @@ export function Coupon({ onProduct }: { onProduct: (id: string) => void }) {
               }
             >
               {canClaimFree(state) ? 'もらう' : '来月また'}
+            </button>
+          </li>
+          {/* お友達紹介（お試し版） */}
+          <li className="coupon referral">
+            <div className="coupon-main">
+              <strong>🤝 お友達紹介</strong>
+              <span>紹介した人も、された人も、交換チケット{REFERRAL_TICKETS}枚</span>
+            </div>
+            <button className="coupon-btn" onClick={onReferral}>
+              ひらく
             </button>
           </li>
           {/* 使える商品がないクーポンは出さない（チルドの商品がないときなど） */}

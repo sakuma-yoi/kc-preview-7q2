@@ -10,6 +10,9 @@ import {
   LOTTERY,
   NEW_GAME_EVERY,
   PURCHASE_STAMPS_PER_WEEK,
+  REFERRAL_DAYS,
+  REFERRAL_MAX,
+  REFERRAL_TICKETS,
   seasonEnd,
   seasonOf,
   TICKET_WARN_DAYS,
@@ -23,6 +26,7 @@ import {
 import { DEFAULT_GAME_PRODUCTS, GAMES, NEW_GAME_ORDER, gameById } from './data/games'
 import { PRODUCTS, productById, purchaseStamps, type Product } from './data/products'
 import { addDays, dateKey, weekDays } from './lib/date'
+import { isReferralCode, newReferralCode, readThanksCode, thanksCode } from './lib/refcode'
 
 export type GameRecord = { best: number; plays: number; last: number }
 export type OwnedCoupon = { uid: string; couponId: string; issued: string; expires: string; used: boolean; code: string }
@@ -65,6 +69,21 @@ export type State = {
   settings: { big: boolean; sound: boolean; showLevel?: boolean }
   /** 試作用：日付をずらす日数 */
   dayOffset: number
+  /** アプリを使いはじめた日（紹介コードを入れられる期間の起点） */
+  startedOn: string
+  /** お友達紹介（お試し版） */
+  referral: Referral
+}
+
+export type Referral = {
+  /** この端末の紹介コード */
+  code: string
+  /** 入れた紹介コード（紹介してくれた人のコード。1回だけ入れられる） */
+  usedCode: string | null
+  /** 紹介してくれた人に見せるお礼コード */
+  thanks: string | null
+  /** お礼のチケットを受け取った友達（友達のコードの先頭5文字） */
+  friends: string[]
 }
 
 const KEY = 'reitoko-noutore-v1'
@@ -92,6 +111,8 @@ export const initialState = (): State => ({
   gameProducts: {},
   settings: { big: false, sound: false, showLevel: true },
   dayOffset: 0,
+  startedOn: dateKey(new Date()),
+  referral: { code: newReferralCode(), usedCode: null, thanks: null, friends: [] },
 })
 
 export function load(): State {
@@ -109,6 +130,8 @@ export function load(): State {
           const now = String(seasonOf(today(merged)))
           merged.ticketSeasons[now] = (merged.ticketSeasons[now] ?? 0) + merged.tickets - counted
         }
+        // 以前の版のデータ：使いはじめた日は、はじめてクリアした日（なければ今日）
+        if (!s.startedOn) merged.startedOn = [...merged.clearedDays].sort()[0] ?? todayKey(merged)
         return merged
       }
     }
@@ -362,6 +385,42 @@ export function usableCoupons(s: State, p: Product): CouponDef[] {
     .filter((c) => !c.used && daysLeft(s, c) >= 0)
     .map((c) => COUPONS.find((d) => d.id === c.couponId)!)
     .filter((d) => couponApplies(d, p))
+}
+
+/** 紹介コードを入れられる残り日数（今日が最後なら1）。0 なら期間が終わった */
+export function referralDaysLeft(s: State) {
+  const [y, m, d] = s.startedOn.split('-').map(Number)
+  const t = today(s)
+  const passed = Math.round((new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime() - new Date(y, m - 1, d).getTime()) / 86400000)
+  return Math.max(0, REFERRAL_DAYS - passed)
+}
+
+export type ReferralResult = { ok: true } | { ok: false; reason: string }
+
+/** 紹介された人が、紹介コードを入れる。チケットをもらい、お礼コードができる */
+export function enterReferralCode(s: State, code: string): ReferralResult {
+  const r = s.referral
+  if (r.usedCode) return { ok: false, reason: '紹介コードは、もう入れてあります' }
+  if (referralDaysLeft(s) <= 0) return { ok: false, reason: `紹介コードを入れられるのは、使いはじめて${REFERRAL_DAYS}日目までです` }
+  if (!isReferralCode(code)) return { ok: false, reason: 'コードがちがうようです。もう一度たしかめてください' }
+  if (code === r.code) return { ok: false, reason: '自分の紹介コードは入れられません' }
+  r.usedCode = code
+  r.thanks = thanksCode(code, r.code)
+  addTickets(s, REFERRAL_TICKETS)
+  return { ok: true }
+}
+
+/** 紹介した人が、友達のお礼コードを入れる。チケットをもらう */
+export function enterThanksCode(s: State, code: string): ReferralResult {
+  const r = s.referral
+  const friend = readThanksCode(r.code, code)
+  if (!friend) return { ok: false, reason: 'コードがちがうようです。あなたの紹介コードを入れた友達のお礼コードか、たしかめてください' }
+  if (friend === r.code.slice(0, 5)) return { ok: false, reason: '自分のお礼コードは入れられません' }
+  if (r.friends.includes(friend)) return { ok: false, reason: 'このお礼コードは、もう受け取っています' }
+  if (r.friends.length >= REFERRAL_MAX) return { ok: false, reason: `お礼のチケットは、友達${REFERRAL_MAX}人までです` }
+  r.friends.push(friend)
+  addTickets(s, REFERRAL_TICKETS)
+  return { ok: true }
 }
 
 export type Store = {

@@ -1113,6 +1113,91 @@ button:focus-visible {
   opacity: 0.55;
   border-left-color: var(--line);
 }
+/* お友達紹介（お試し版） */
+.coupon.referral {
+  border-left-color: var(--freeze-deep);
+}
+.coupon.referral .coupon-btn {
+  background: var(--freeze-deep);
+}
+.ref-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 2px var(--line);
+}
+.ref-box h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.ref-code {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 32px;
+  letter-spacing: 0.08em;
+  color: var(--freeze-deep);
+  user-select: all;
+}
+.ref-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.ref-actions .btn {
+  width: auto;
+  padding: 0 22px;
+}
+.ref-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+.ref-form label {
+  font-weight: 700;
+  font-size: 15px;
+}
+.ref-input {
+  display: flex;
+  gap: 8px;
+}
+.ref-input input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  background: #fff;
+  font: inherit;
+  font-size: 20px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ref-input input:focus-visible {
+  outline: none;
+  border-color: var(--freeze-deep);
+}
+.ref-error {
+  margin: 0;
+  color: var(--red);
+  font-size: 14px;
+  font-weight: 700;
+}
+.ref-count {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.ops-code {
+  font-family: var(--font-display);
+  user-select: all;
+}
 .empty {
   text-align: center;
   color: var(--ink-soft);
