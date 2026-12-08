@@ -44,12 +44,10 @@ export const GearIcon = ({ size }: P) => (
     <path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8" />
   </svg>
 )
-export const QrIcon = ({ size }: P) => (
+export const ScanIcon = ({ size }: P) => (
   <svg {...base(size)}>
-    <rect x="4" y="4" width="6" height="6" rx="1" />
-    <rect x="14" y="4" width="6" height="6" rx="1" />
-    <rect x="4" y="14" width="6" height="6" rx="1" />
-    <path d="M14 14h2.5v2.5M20 14v0M20 17.5V20h-2.5M14 20v0" />
+    <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" />
+    <path d="M7 12h10" />
   </svg>
 )
 export const Snow = ({ size }: P) => (

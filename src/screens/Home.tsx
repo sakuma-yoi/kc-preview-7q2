@@ -2,7 +2,7 @@ import BRAND from '#brand'
 import { useState } from 'react'
 import { Thumb } from '../components/Pack'
 import { PIcon } from '../components/PIcon'
-import { QrIcon, Snow, TicketIcon } from '../components/Icons'
+import { ScanIcon, Snow, TicketIcon } from '../components/Icons'
 import { Sheet } from '../components/Sheet'
 import { BANNER, CARD_SIZE, PURCHASE_STAMPS_PER_WEEK } from '../data/config'
 import { gameById } from '../data/games'
@@ -35,10 +35,6 @@ export function Home({ fresh, onFresh, onPlay, onProduct, onCoupon }: Props) {
 
   const week = weekDays(now)
   const weekLeft = week.filter((d) => !state.clearedDays.includes(dateKey(d))).length
-  // 今週すでに逃した日があるか。始めたばかりの人には「来週から」と案内する
-  const firstDay = [...state.clearedDays].sort()[0] ?? key
-  const weekMissed = week.some((d) => dateKey(d) < key && !state.clearedDays.includes(dateKey(d)))
-  const startedThisWeek = firstDay >= dateKey(week[0])
   const left = purchaseLeft(state)
   const got = PURCHASE_STAMPS_PER_WEEK - left
   const expiring = ticketExpiries(state).find((x) => x.warn)
@@ -173,19 +169,14 @@ export function Home({ fresh, onFresh, onPlay, onProduct, onCoupon }: Props) {
             })}
           </ul>
           <p>
-            {weekLeft === 0
-              ? '週間ボーナス達成！'
-              : weekMissed
-                ? startedThisWeek
-                  ? '週間ボーナス達成ならず…'
-                  : '毎日ボーナスは来週また挑戦'
-                : `今週：${week.length - weekLeft}／${week.length}　完了`}
+            {/* 進み具合だけを出し、達成したときだけ達成の文言にする（逃した日があっても「達成ならず」は出さない） */}
+            {weekLeft === 0 ? '週間ボーナス達成！' : `今週：${week.length - weekLeft}／${week.length}　完了`}
           </p>
         </div>
 
         <button className="btn qr" onClick={() => setBuying(true)}>
-          <QrIcon size={22} />
-          対象商品のバーコードスキャンでスタンプゲット
+          <ScanIcon size={22} />
+          対象商品のコードを読み取ってスタンプゲット
           <small>今週：{got}／{PURCHASE_STAMPS_PER_WEEK}　獲得済み</small>
         </button>
       </section>
@@ -210,7 +201,7 @@ export function Home({ fresh, onFresh, onPlay, onProduct, onCoupon }: Props) {
           <p className="note">
             今週：<b>{got}</b>／{PURCHASE_STAMPS_PER_WEEK}　獲得済み
             <br />
-            <small>本番ではカメラでQRコードを読み取ります（試作版は一覧からえらびます）。</small>
+            <small>本番ではカメラでコードを読み取ります（試作版は一覧からえらびます）。</small>
           </p>
           <ul className="buy-list">
             {PRODUCTS.map((p) => (
