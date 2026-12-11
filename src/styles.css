@@ -56,15 +56,6 @@ button {
   cursor: pointer;
   padding: 0;
 }
-/* 押しているあいだ、ボタンを少し暗くする */
-button,
-a.btn {
-  transition: filter 0.06s;
-}
-button:not(:disabled):active,
-a.btn:active {
-  filter: brightness(0.86);
-}
 button:focus-visible {
   outline: 3px solid var(--freeze-deep);
   outline-offset: 2px;
