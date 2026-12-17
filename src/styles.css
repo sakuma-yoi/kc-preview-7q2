@@ -7,7 +7,7 @@
   --ink-soft: #557282;
   --freeze: #1f86b8;
   --freeze-deep: #0f5f8a;
-  --line: #c9dde7;
+  --line: #a9c6d5; /* 影をなくしたぶん、輪郭が見えるよう少し濃く（前は #c9dde7） */
   --red: #e2412b;
   --yellow: #ffd43a;
   --font-display: 'Mochiy Pop One', 'Hiragino Maru Gothic ProN', 'Yu Gothic', sans-serif;
@@ -301,7 +301,7 @@ button:focus-visible {
   border-radius: 18px;
   padding: 16px;
   box-shadow: none;
-  border: 1px solid #efe8d4;
+  border: 2px solid #e2d4ab;
   display: flex;
   flex-direction: column;
   gap: 14px;
