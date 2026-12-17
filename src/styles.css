@@ -4061,6 +4061,42 @@ img.picon.photo {
  * ホームはスクロールさせずに1画面に収める（v1.19.1）。
  * 背の低い画面（iPhone SE など）では、すき間や大きさを少しずつ詰める
  */
+/* ホームは画面の高さいっぱいに広げ、余った高さはスタンプカードの丸を大きくして埋める */
+.screen:has(> .home) {
+  display: flex;
+  flex-direction: column;
+}
+.home {
+  flex: 1 0 auto;
+}
+.home > .card {
+  flex: 1 1 auto;
+}
+.slots-box {
+  flex: 1 1 auto;
+  min-height: 96px;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+.slots-box .slots {
+  /* 丸の大きさ：横幅（5つ）と高さ（2段）の両方に収まる大きさ。大きくなりすぎないよう 88px まで */
+  --s: min(calc((100cqw - 4 * var(--g)) / 5), calc((100cqh - var(--g)) / 2), 88px);
+  --g: 10px;
+  grid-template-columns: repeat(5, var(--s));
+  grid-auto-rows: var(--s);
+  gap: var(--g);
+  /* 縦長の画面で丸が横幅いっぱいになったら、余った高さは2段のあいだと上下に等しく分ける */
+  height: 100%;
+  align-content: space-evenly;
+  width: auto;
+  max-width: none;
+  margin: 0;
+}
+.slots-box .slots li {
+  width: var(--s);
+  height: var(--s);
+}
 @media (max-height: 820px) {
   .screen:has(> .home) {
     padding-bottom: 10px;
@@ -4083,11 +4119,8 @@ img.picon.photo {
     padding: 12px 14px;
     gap: 10px;
   }
-  .slots {
-    gap: 6px;
-    width: 100%;
-    max-width: 290px;
-    margin: 0 auto;
+  .slots-box .slots {
+    --g: 6px;
   }
   .streak {
     padding-top: 8px;
@@ -4106,8 +4139,5 @@ img.picon.photo {
   }
   .door-note {
     font-size: 13px;
-  }
-  .slots {
-    max-width: 250px;
   }
 }

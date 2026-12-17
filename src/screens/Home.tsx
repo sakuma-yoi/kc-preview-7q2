@@ -123,6 +123,8 @@ export function Home({ fresh, onFresh, onPlay, onCoupon }: Props) {
             あと<b>{CARD_SIZE - state.stamps}</b>個でチケット1枚
           </p>
         </div>
+        {/* 丸の大きさは、画面の残りの高さに合わせて変わる（styles.css の .slots-box） */}
+        <div className="slots-box">
         <ol className="slots">
           {Array.from({ length: CARD_SIZE }, (_, i) => {
             const filled = i < state.stamps
@@ -158,6 +160,7 @@ export function Home({ fresh, onFresh, onPlay, onCoupon }: Props) {
             )
           })}
         </ol>
+        </div>
 
         <div className="streak">
           <ul className="week" aria-label="今週の記録">
