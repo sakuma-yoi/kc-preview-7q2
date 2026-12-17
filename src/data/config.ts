@@ -114,4 +114,7 @@ export const ODDONE_LATE: 'color' | 'flip' = 'color'
 /** 冷凍庫脳年齢：100点で20歳、0点で55歳 */
 export const brainAge = (score: number) => Math.round(20 + (100 - score) * 0.35)
 
-export const APP_VERSION = '1.19.1'
+export const APP_VERSION = '1.20'
+
+/** 開発中は、すべての脳トレを最初から遊べるようにする（本番では false にして、あたらしい脳トレが少しずつ届くようにする） */
+export const UNLOCK_ALL_GAMES = true

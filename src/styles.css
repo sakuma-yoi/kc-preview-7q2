@@ -3134,14 +3134,14 @@ a.btn {
  * ミニゲームの中で、押しても色が変わったりへこんだりしないボタンは、押しているあいだ色つきの枠を出す。
  * 押したときの動きがもうあるボタン（下の :is の中）は、そのままにする
  */
-.stage button:not(:disabled):not(:is(.btn.play, .cubes button, .tile, .ts-col button, .case, .sw.frost, .tg, .fr, .nori-opt, .cube-btn, .mirror-opt)):active {
+.stage button:not(:disabled):not(:is(.btn.play, .cubes button, .tile, .ts-col button, .case, .sw.frost, .tg, .fr, .nori-opt, .boxnet-opt, .cube-btn, .mirror-opt)):active {
   /* 紺のカードの上でも、白いボタンの上でも見える、POP の黄色より少し濃い色 */
   outline: 3px solid #f5a300;
   outline-offset: 1px;
 }
 
 /* 練習中は、押すところをゆっくり光らせる */
-.stage.practice :is(.tile, .cell, .card-btn, .case, .sweeper:not(:has(.sel)) .sw.frost, .sw-act:not(:disabled), .fr:not(:disabled), .nori-opt:not(:disabled), .mirror-opt:not(:disabled), .cube-btn:not(:disabled), .tg.can, .tg.pick, .letters button, .ts-col button, .wallet-grid .money, .value-card, .checkout:not(:disabled), .btn.play:not(:disabled)) {
+.stage.practice :is(.tile, .cell, .card-btn, .case, .sweeper:not(:has(.sel)) .sw.frost, .sw-act:not(:disabled), .fr:not(:disabled), .nori-opt:not(:disabled), .boxnet-opt:not(:disabled), .mirror-opt:not(:disabled), .cube-btn:not(:disabled), .tg.can, .tg.pick, .letters button, .ts-col button, .wallet-grid .money, .value-card, .checkout:not(:disabled), .btn.play:not(:disabled)) {
   animation: guide 1.6s ease-in-out infinite;
 }
 @keyframes guide {
@@ -4160,4 +4160,56 @@ img.picon.photo {
   ) {
   outline: 2px solid var(--line);
   outline-offset: -1px;
+}
+
+/* ===== 箱の展開図 ===== */
+.boxnet-target {
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  border-radius: 18px;
+  background: #fbf7ec;
+  box-shadow: inset 0 0 0 2px #eadfc5;
+}
+.boxnet-box {
+  width: min(48vw, 190px);
+  height: auto;
+}
+.boxnet-face {
+  fill: #fff;
+  stroke: #3a4b55;
+  stroke-width: 0.03;
+}
+.boxnet-cell {
+  fill: #fff;
+  stroke: #3a4b55;
+  stroke-width: 0.03;
+}
+/* 展開図は横に長いので、選択肢は2列にする */
+.boxnet-opts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+.boxnet-opt {
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 2px var(--line);
+}
+.boxnet-opt svg {
+  width: 100%;
+  max-height: 120px;
+}
+.boxnet-opt.right {
+  box-shadow: inset 0 0 0 4px #2f8a3a;
+}
+.boxnet-opt.wrong {
+  box-shadow: inset 0 0 0 4px var(--red);
+}
+.boxnet-opt:not(:disabled):active {
+  transform: scale(0.96);
 }

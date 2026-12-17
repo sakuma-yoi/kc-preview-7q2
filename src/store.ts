@@ -16,6 +16,7 @@ import {
   seasonEnd,
   seasonOf,
   TICKET_WARN_DAYS,
+  UNLOCK_ALL_GAMES,
   WEEK_BONUS_STAMPS,
   brainAge,
   starsOf,
@@ -96,7 +97,7 @@ export const initialState = (): State => ({
   freeCouponMonth: null,
   stamps: 0,
   clearedDays: [],
-  owned: GAMES.filter((g) => g.free).map((g) => g.id),
+  owned: GAMES.filter((g) => UNLOCK_ALL_GAMES || g.free).map((g) => g.id),
   pendingNew: null,
   daily: null,
   records: {},
@@ -213,6 +214,14 @@ export function ticketExpiries(s: State) {
 export function ensureDaily(s: State) {
   expireTickets(s)
   const key = todayKey(s)
+  // 海苔の切り絵は、v1.20 で箱の展開図と入れかえた（持っていた人は、箱の展開図を持っていることにする）
+  if (s.owned.includes('nori') && !s.owned.includes('boxnet')) s.owned.push('boxnet')
+  if (s.pendingNew === 'nori') s.pendingNew = 'boxnet'
+  // 開発中は、すべての脳トレを遊べるようにする
+  if (UNLOCK_ALL_GAMES) {
+    for (const g of GAMES) if (!s.owned.includes(g.id)) s.owned.push(g.id)
+    s.pendingNew = null
+  }
   // 今日の脳トレが、いったん外した脳トレになっていたら選び直す
   if (s.daily?.date === key && isActiveGame(s.daily.gameId)) return
   if (s.pendingNew && !isActiveGame(s.pendingNew)) s.pendingNew = null

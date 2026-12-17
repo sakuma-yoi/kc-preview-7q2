@@ -28,6 +28,7 @@ export const PACE = {
   cups: { fast: 12, slow: 60 },
   unshuffle: { fast: 6, slow: 25 },
   nori: { fast: 6, slow: 30 },
+  boxnet: { fast: 8, slow: 35 },
   cube: { fast: 10, slow: 60 },
 }
 
@@ -210,6 +211,18 @@ export const NORI: { k: number; holes: number; options: number; fastSec: number 
   { k: 4, holes: 2, options: 4, fastSec: 16 },
   { k: 5, holes: 2, options: 4, fastSec: 18 },
   { k: 6, holes: 3, options: 4, fastSec: 20 },
+]
+
+/**
+ * 箱の展開図。options＝選択肢の数、kinds＝まちがいの作り方（swap＝2つの面を入れかえる、rotate＝1つの面の絵の向きを変える）、
+ * mixed＝選択肢の展開図の形をばらばらにするか（false なら全部同じ形）、fastSec＝この秒数までに正しく選ぶと◎（こえると○）
+ */
+export const BOXNET: { options: number; kinds: ('swap' | 'rotate')[]; mixed: boolean; fastSec: number }[] = [
+  { options: 3, kinds: ['swap'], mixed: false, fastSec: 15 },
+  { options: 3, kinds: ['swap', 'rotate'], mixed: false, fastSec: 16 },
+  { options: 4, kinds: ['swap', 'rotate'], mixed: false, fastSec: 18 },
+  { options: 4, kinds: ['swap', 'rotate'], mixed: true, fastSec: 20 },
+  { options: 4, kinds: ['rotate'], mixed: true, fastSec: 22 },
 ]
 
 /** フローズンキューブ。scramble＝崩すときに回す回数 */
