@@ -347,11 +347,7 @@ button:focus-visible {
   font-size: 15px;
   color: #a9c2ce;
 }
-/* 次のスタンプが入るところ：「＋」を押すと、コードを読み取る */
-.slots li.next {
-  border: 2px solid var(--freeze);
-  background: #fff;
-}
+/* 次のスタンプが入るところ：枠はほかのマスと同じ点線のまま、数字の代わりに「＋」。押すと、コードを読み取る */
 .slot-add {
   width: 100%;
   height: 100%;
