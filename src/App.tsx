@@ -11,7 +11,7 @@ import { Home } from './screens/Home'
 import { Play } from './screens/Play'
 import { Settings } from './screens/Settings'
 import { Zukan } from './screens/Zukan'
-import { ensureDaily, load, save, StoreContext, ticketExpiries, type State, type Store } from './store'
+import { canClaimFree, ensureDaily, load, save, StoreContext, ticketExpiries, type State, type Store } from './store'
 
 type Tab = 'home' | 'games' | 'zukan' | 'coupon'
 
@@ -187,6 +187,8 @@ export default function App() {
                   <Icon size={26} />
                   <span>{label}</span>
                   {id === 'zukan' && state.fresh.length > 0 && <em className="badge">{state.fresh.length}</em>}
+                  {/* 今月の無料クーポンがもらえるとき */}
+                  {id === 'coupon' && canClaimFree(state) && <em className="badge" aria-label="無料クーポンがもらえます">！</em>}
                 </button>
               ))}
             </nav>

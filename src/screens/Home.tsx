@@ -1,15 +1,14 @@
 import BRAND from '#brand'
 import { useState } from 'react'
-import { Thumb } from '../components/Pack'
 import { PIcon } from '../components/PIcon'
 import { Snow, TicketIcon } from '../components/Icons'
 import { Sheet } from '../components/Sheet'
-import { BANNER, CARD_SIZE, PURCHASE_STAMPS_PER_WEEK } from '../data/config'
+import { CARD_SIZE, PURCHASE_STAMPS_PER_WEEK } from '../data/config'
 import { gameById } from '../data/games'
-import { PRODUCTS, productById, purchaseStamps } from '../data/products'
+import { PRODUCTS, purchaseStamps } from '../data/products'
 import { dateKey, fromKey, jpDate, mdLabel, WEEK_LABELS, weekDays } from '../lib/date'
 import { sfx } from '../lib/sfx'
-import { canClaimFree, clearedToday, purchase, purchaseLeft, ticketExpiries, today, todayKey, useStore } from '../store'
+import { clearedToday, purchase, purchaseLeft, ticketExpiries, today, todayKey, useStore } from '../store'
 
 const TILT = [-8, 5, -3, 9, -6, 4, -10, 7, -4, 0]
 
@@ -22,7 +21,8 @@ type Props = {
   onCoupon: () => void
 }
 
-export function Home({ fresh, onFresh, onPlay, onProduct, onCoupon }: Props) {
+// おすすめ商品の広告（BANNER）は、いったん外している（v1.19.1）。onProduct はそのとき使っていた
+export function Home({ fresh, onFresh, onPlay, onCoupon }: Props) {
   const { state, update, toast } = useStore()
   const [buying, setBuying] = useState(false)
 
@@ -31,7 +31,6 @@ export function Home({ fresh, onFresh, onPlay, onProduct, onCoupon }: Props) {
   const daily = state.daily!
   const game = gameById(daily.gameId)
   const cleared = clearedToday(state)
-  const banner = productById(BANNER.productId)
 
   const week = weekDays(now)
   const weekLeft = week.filter((d) => !state.clearedDays.includes(dateKey(d))).length
@@ -65,12 +64,7 @@ export function Home({ fresh, onFresh, onPlay, onProduct, onCoupon }: Props) {
           <button onClick={() => update((s) => void (s.ticketsExpired = null))}>とじる</button>
         </div>
       )}
-      {canClaimFree(state) && (
-        <button className="ticket-alert free" onClick={onCoupon}>
-          <p>🎁 今月の無料クーポンがもらえます。</p>
-          <span aria-hidden="true">›</span>
-        </button>
-      )}
+      {/* 今月の無料クーポンは、ここには出さず、下のクーポンのタブに「！」を付けて知らせる */}
       {expiring && (
         <button className="ticket-alert" onClick={onCoupon}>
           <p>
@@ -139,7 +133,7 @@ export function Home({ fresh, onFresh, onPlay, onProduct, onCoupon }: Props) {
               return (
                 <li key={i} className={`next ${last ? 'goal' : ''}`}>
                   <button className="slot-add" onClick={() => setBuying(true)} aria-label="買った商品のコードを読み取ってスタンプをもらう">
-                    ＋
+                    <span>＋</span>
                   </button>
                 </li>
               )
@@ -185,20 +179,6 @@ export function Home({ fresh, onFresh, onPlay, onProduct, onCoupon }: Props) {
 
       </section>
 
-      {/* おすすめ商品 */}
-      <button className="banner" onClick={() => onProduct(banner.id)}>
-        <span className="banner-icon" aria-hidden="true">
-          <Thumb id={banner.id} />
-        </span>
-        <span className="banner-text">
-          <em>{BANNER.label}</em>
-          <strong>{banner.name}</strong>
-          <span>{banner.copy}</span>
-        </span>
-        <span className="arrow" aria-hidden="true">
-          ›
-        </span>
-      </button>
 
       {buying && (
         <Sheet title="買った商品をえらぶ" onClose={() => setBuying(false)}>
