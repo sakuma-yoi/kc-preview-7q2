@@ -1,4 +1,4 @@
-// 間違い探し（v1.18〜）：冷凍庫の引き出しに入ったチーズなどの形。見本を回したものが並ぶ中から、1つだけ混ざった「裏返し」を選ぶ
+// うらさがし（v1.18〜、v1.19 で「間違い探し」から改名）：冷凍庫の引き出しに入ったチーズなどの形。見本を回したものが並ぶ中から、1つだけ混ざった「裏返し」を選ぶ
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { DIFF, PACE } from '../data/levels'
@@ -122,7 +122,7 @@ function Shape({ cells, r, material, holes, angle = 0, flipped = false, reveal =
   const m = material.id
   return (
     <svg viewBox={`${-pad} ${-pad} ${pad * 2} ${pad * 2}`} aria-hidden="true">
-      <g className={`mirror-shape m-${m}`} style={{ transform }}>
+      <g className={`mirror-shape m-${m} ${reveal ? 'revealing' : ''}`} style={{ transform }}>
         {/* かげ */}
         <g transform="translate(0.08 0.1)" className="mm-shadow">
           {cells.map(([x, y], i) => (

@@ -41,7 +41,7 @@ const PLACE_BY_FILE = {
   'src/games/common.tsx': '脳トレ共通',
   'src/games/money.tsx': '脳トレ：お釣りマスター',
   'src/games/cube.tsx': '脳トレ：フローズンキューブ',
-  'src/games/mirror.tsx': '脳トレ：間違い探し',
+  'src/games/mirror.tsx': '脳トレ：うらさがし',
   'src/components/Referral.tsx': 'お友達紹介',
   'src/lib/date.ts': '日付・曜日の表示',
   'src/lib/util.ts': '値段・時間の表示',
@@ -53,7 +53,7 @@ const PLACE_BY_FILE = {
 /** 関数の名前から、どの脳トレの文章か */
 const GAME_BY_FUNC = {
   Bento: 'お弁当の具材記憶', BentoBox: 'お弁当の具材記憶', Register: 'お会計チャレンジ', Range: 'レンジ時間の計算', OddOne: '仲間はずれ探し',
-  Diff: '間違い探し', DiffRound: '間違い探し', Pairs: '商品神経衰弱', PairsRound: '商品神経衰弱', Memo: '買い物リスト暗記', MemoRound: '買い物リスト暗記',
+  Diff: 'うらさがし', DiffRound: 'うらさがし', Pairs: '商品神経衰弱', PairsRound: '商品神経衰弱', Memo: '買い物リスト暗記', MemoRound: '買い物リスト暗記',
   Anagram: '商品名シャッフル', AnagramRound: '商品名シャッフル', Change: 'お釣りマスター', Discount: '割引計算', Value: '損得勘定',
   Sweeper: '霜とりスイーパー', Cups: '計量カップ', moveLabel: '計量カップ', Unshuffle: '逆算シャッフル', Nori: '海苔の切り絵', HowToFold: '海苔の切り絵', Cube: 'フローズンキューブ',
 }

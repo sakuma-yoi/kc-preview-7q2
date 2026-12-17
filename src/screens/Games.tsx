@@ -11,7 +11,7 @@ export function Games({ onPlay, onHome }: Props) {
   const [cat, setCat] = useState<Category | 'すべて'>('すべて')
   const toNew = daysToNewGame(state)
   const list = GAMES.filter((g) => cat === 'すべて' || g.category === cat)
-  const ownedCount = state.owned.length
+  const ownedCount = GAMES.filter((g) => state.owned.includes(g.id)).length
 
   return (
     <div className="page">

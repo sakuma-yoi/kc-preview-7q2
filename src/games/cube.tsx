@@ -1,4 +1,4 @@
-// フローズンキューブ：商品の写真が描かれた3×3のキューブを、回して元にもどす
+// フローズンキューブ：商品の写真が描かれた2×2×2のキューブを、回して元にもどす（v1.19 で3×3×3から変更）
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import catalog from '#catalog'
@@ -31,23 +31,26 @@ const FACE_NAME = ['上の面', '左の面', '右の面']
 /** 面の色。色で面を見分けられるように、はっきりした色にする */
 const FACE_COLOR = ['#f2c14e', '#5cb85c', '#4a90d9', '#e8644a', '#9b6dd6', '#f4f1e8']
 
-/** シール1枚：pos＝小さな立方体の位置、n＝向き、up＝絵の上の向き。face・r・c＝もとの面と、その面の中の場所 */
+/**
+ * シール1枚：pos＝シールの位置、n＝向き、up＝絵の上の向き。face・r・c＝もとの面と、その面の中の場所。
+ * 位置は2倍の大きさで持つ（キューブの面が ±2、小さな立方体の真ん中が ±1）。整数のまま回せるように
+ */
 type Sticker = { pos: V; n: V; up: V; face: number; r: number; c: number }
 
 function solved(): Sticker[] {
   const out: Sticker[] = []
   FACES.forEach((f, face) => {
-    for (let r = 0; r < 3; r++)
-      for (let c = 0; c < 3; c++) out.push({ pos: add(add(f.n, mul(f.right, c - 1)), mul(f.down, r - 1)), n: f.n, up: mul(f.down, -1), face, r, c })
+    for (let r = 0; r < 2; r++)
+      for (let c = 0; c < 2; c++) out.push({ pos: add(add(mul(f.n, 2), mul(f.right, 2 * c - 1)), mul(f.down, 2 * r - 1)), n: f.n, up: mul(f.down, -1), face, r, c })
   })
   return out
 }
 
-/** 面を90°回す。cw＝外から見て右回し */
+/** 面を90°回す（その面がわの1段をまるごと）。cw＝外から見て右回し */
 function turn(st: Sticker[], face: number, cw: boolean): Sticker[] {
   const n = FACES[face].n
   const rot = (v: V): V => add(mul(n, dot(n, v)), mul(cross(n, v), cw ? -1 : 1))
-  return st.map((s) => (dot(s.pos, n) === 1 ? { ...s, pos: rot(s.pos), n: rot(s.n), up: rot(s.up) } : s))
+  return st.map((s) => (dot(s.pos, n) > 0 ? { ...s, pos: rot(s.pos), n: rot(s.n), up: rot(s.up) } : s))
 }
 
 const stateKey = (st: Sticker[]) => st.map((s) => `${s.pos}|${s.n}|${s.up}`).join(';')
@@ -73,6 +76,9 @@ function minMoves(st: Sticker[], limit: number) {
   }
   return limit
 }
+
+/** 図の中の1マスの大きさ（面の幅3を2マスに分ける） */
+const CELL = 1.5
 
 /** 斜め上から見た図（等角投影） */
 const proj = (v: V): [number, number] => [(v[0] - v[2]) * 0.866, (v[0] + v[2]) * 0.5 - v[1]]
@@ -141,12 +147,13 @@ function CubeView({ st, goods, spin }: { st: Sticker[]; goods: Product[]; spin: 
             {st
               .filter((s) => eq(s.n, f.n))
               .map((s) => {
-                const col = dot(s.pos, f.right) + 1
-                const row = dot(s.pos, f.down) + 1
-                const inset = 0.06
-                const o = add(add(mul(f.n, 1.5), mul(f.right, col - 1.5 + inset)), mul(f.down, row - 1.5 + inset))
+                // 面の中の場所（0か1）。1マスの大きさは CELL
+                const col = (dot(s.pos, f.right) + 1) / 2
+                const row = (dot(s.pos, f.down) + 1) / 2
+                const inset = 0.08
+                const o = add(add(mul(f.n, 1.5), mul(f.right, col * CELL - 1.5 + inset)), mul(f.down, row * CELL - 1.5 + inset))
                 const [ox, oy] = proj(o)
-                const s1 = 1 - inset * 2
+                const s1 = CELL - inset * 2
                 return (
                   <g key={`${s.face}-${s.r}-${s.c}`} transform={`matrix(${ax * s1} ${ay * s1} ${bx * s1} ${by * s1} ${ox} ${oy})`}>
                     <rect x={0} y={0} width={1} height={1} rx={0.12} fill={FACE_COLOR[s.face]} />

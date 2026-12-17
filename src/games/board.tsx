@@ -6,7 +6,7 @@ import { SHELVES, shelfOf, type ShelfId } from '../data/shelves'
 import { shortName, type Product } from '../data/products'
 import { sfx } from '../lib/sfx'
 import { randInt, sample, shuffle } from '../lib/util'
-import { MEMO, MEMO_LOOK_BASE_MS, MEMO_LOOK_PER_ITEM_MS, PACE, PAIRS, PAIRS_FLIP_BACK_MS } from '../data/levels'
+import { MEMO, MEMO_LOOK_BASE_MS, MEMO_LOOK_PER_ITEM_MS, PACE, PAIRS, PAIRS_LOOK_MS, PAIRS_SHAKE_MS } from '../data/levels'
 import { Stage, useRounds, type GameProps, type Grade } from './common'
 
 /* ---------- 商品神経衰弱 ---------- */
@@ -39,6 +39,8 @@ function PairsRound({
   const [matched, setMatched] = useState<number[]>([])
   const [tries, setTries] = useState(0)
   const [lock, setLock] = useState(false)
+  // そろわなかった2枚を、少し震わせてから裏に戻す
+  const [shake, setShake] = useState<number[]>([])
 
   const flip = (i: number) => {
     if (preview || lock || open.includes(i) || matched.includes(i)) return
@@ -56,10 +58,12 @@ function PairsRound({
       else sfx('ok')
     } else {
       setLock(true)
+      window.setTimeout(() => setShake(next), PAIRS_LOOK_MS)
       window.setTimeout(() => {
+        setShake([])
         setOpen([])
         setLock(false)
-      }, PAIRS_FLIP_BACK_MS)
+      }, PAIRS_LOOK_MS + PAIRS_SHAKE_MS)
     }
   }
 
@@ -90,20 +94,22 @@ function PairsRound({
           return (
             <button
               key={i}
-              className={`card-btn ${up ? 'up' : ''} ${matched.includes(i) ? 'matched' : ''}`}
+              className={`card-btn ${up ? 'up' : ''} ${matched.includes(i) ? 'matched' : ''} ${shake.includes(i) ? 'shake' : ''}`}
               onClick={() => flip(i)}
               aria-label={up ? shortName(p) : `カード ${i + 1}`}
             >
-              {up ? (
-                <>
+              {/* 表と裏を両方描いておき、カードごと回してめくる */}
+              <span className="card-inner" aria-hidden="true">
+                <span className="card-face card-back">
+                  <i>？</i>
+                </span>
+                <span className="card-face card-front">
                   <span>
                     <PIcon id={p.id} />
                   </span>
                   <small className="card-name">{shortName(p)}</small>
-                </>
-              ) : (
-                <i>？</i>
-              )}
+                </span>
+              </span>
             </button>
           )
         })}

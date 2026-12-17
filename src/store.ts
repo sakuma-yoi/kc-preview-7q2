@@ -23,7 +23,7 @@ import {
   type CouponDef,
   type Prize,
 } from './data/config'
-import { DEFAULT_GAME_PRODUCTS, GAMES, NEW_GAME_ORDER, gameById } from './data/games'
+import { DEFAULT_GAME_PRODUCTS, GAMES, NEW_GAME_ORDER, gameById, isActiveGame } from './data/games'
 import { PRODUCTS, productById, purchaseStamps, type Product } from './data/products'
 import { addDays, dateKey, weekDays } from './lib/date'
 import { isReferralCode, newReferralCode, readThanksCode, thanksCode } from './lib/refcode'
@@ -159,7 +159,8 @@ export function daysToNewGame(s: State): number | null {
   const locked = NEW_GAME_ORDER.filter((id) => !s.owned.includes(id))
   if (locked.length === 0) return null
   if (s.pendingNew) return 0
-  const got = s.owned.length - GAMES.filter((g) => g.free).length
+  // 外した脳トレは数えない
+  const got = GAMES.filter((g) => !g.free && s.owned.includes(g.id)).length
   const need = NEW_GAME_EVERY - 1 + NEW_GAME_EVERY * got
   return Math.max(0, need - s.clearedDays.length)
 }
@@ -212,7 +213,9 @@ export function ticketExpiries(s: State) {
 export function ensureDaily(s: State) {
   expireTickets(s)
   const key = todayKey(s)
-  if (s.daily?.date === key) return
+  // 今日の脳トレが、いったん外した脳トレになっていたら選び直す
+  if (s.daily?.date === key && isActiveGame(s.daily.gameId)) return
+  if (s.pendingNew && !isActiveGame(s.pendingNew)) s.pendingNew = null
   const locked = NEW_GAME_ORDER.filter((id) => !s.owned.includes(id))
   if (!s.pendingNew && locked.length > 0 && daysToNewGame(s) === 0) s.pendingNew = locked[0]
   if (s.pendingNew) {
@@ -221,7 +224,7 @@ export function ensureDaily(s: State) {
   }
   let h = 0
   for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0
-  let pool = s.owned
+  let pool = s.owned.filter(isActiveGame)
   if (pool.length > 1 && s.daily) pool = pool.filter((id) => id !== s.daily!.gameId)
   s.daily = { date: key, gameId: pool[h % pool.length], isNew: false }
 }

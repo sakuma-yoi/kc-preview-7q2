@@ -1,4 +1,5 @@
 // 新しい脳トレを作ったら、ここと src/data/games.ts に登録する
+// いったん外した脳トレ（お会計チャレンジ register・仲間はずれ探し oddone）は登録していない。コードは ./quiz.tsx に残してある
 
 import type { ComponentType } from 'react'
 import { Anagram, Memo, Pairs } from './board'
@@ -9,16 +10,14 @@ import { Cups, Sweeper } from './puzzle'
 import { Cube } from './cube'
 import { Nori } from './nori'
 import { Unshuffle } from './unshuffle'
-import { Bento, OddOne, Range, Register } from './quiz'
+import { Bento, Range } from './quiz'
 
 export const GAME_COMPONENTS: Record<string, ComponentType<GameProps>> = {
   freezer: Bento,
-  register: Register,
   diff: Diff,
   pairs: Pairs,
   memo: Memo,
   range: Range,
-  oddone: OddOne,
   change: Change,
   discount: Discount,
   value: Value,

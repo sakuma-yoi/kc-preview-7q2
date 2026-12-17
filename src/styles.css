@@ -1830,29 +1830,79 @@ button:focus-visible {
 .grid-label.tap {
   color: var(--red);
 }
+/* 神経衰弱のカード：表と裏を重ねて描き、カードごと回してめくる */
 .card-btn {
   aspect-ratio: 3 / 4;
+  display: block;
+  border-radius: 12px;
+  font-size: 38px;
+  perspective: 600px;
+}
+.card-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.18s ease-out;
+}
+.card-btn.up .card-inner {
+  transform: rotateY(180deg);
+}
+.card-face {
+  position: absolute;
+  inset: 0;
   display: grid;
   place-items: center;
   border-radius: 12px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.card-back {
   background: var(--freeze-deep);
   color: #fff;
-  font-size: 38px;
   box-shadow: 0 4px 0 #0a4566;
 }
-.card-btn i {
+.card-back i {
   font-style: normal;
   font-size: 24px;
   font-weight: 900;
   opacity: 0.5;
 }
-.card-btn.up {
+.card-front {
+  transform: rotateY(180deg);
+  align-content: center;
+  gap: 2px;
+  padding: 2px;
   background: var(--paper);
   box-shadow: 0 4px 0 var(--line);
 }
-.card-btn.matched {
+.card-btn.matched .card-front {
   background: #fff6cf;
   box-shadow: 0 4px 0 #ecd98b;
+}
+/* そろわなかった2枚：小さく震えてから裏に戻る（時間は levels.ts の PAIRS_SHAKE_MS と合わせる） */
+/* 練習中の光る動き（.card-btn の animation）とぶつからないよう、中身を震わせる */
+.card-btn.shake .card-inner {
+  animation: card-shake 0.3s ease-in-out;
+}
+@keyframes card-shake {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  20% {
+    translate: -4px 0;
+  }
+  40% {
+    translate: 4px 0;
+  }
+  60% {
+    translate: -3px 0;
+  }
+  80% {
+    translate: 2px 0;
+  }
 }
 
 /* 買い物メモ */
@@ -3068,6 +3118,16 @@ a.btn {
   font-size: 14px;
   font-weight: 900;
 }
+/*
+ * ミニゲームの中で、押しても色が変わったりへこんだりしないボタンは、押しているあいだ色つきの枠を出す。
+ * 押したときの動きがもうあるボタン（下の :is の中）は、そのままにする
+ */
+.stage button:not(:disabled):not(:is(.btn.play, .cubes button, .tile, .ts-col button, .case, .sw.frost, .tg, .fr, .nori-opt, .cube-btn, .mirror-opt)):active {
+  /* 紺のカードの上でも、白いボタンの上でも見える、POP の黄色より少し濃い色 */
+  outline: 3px solid #f5a300;
+  outline-offset: 1px;
+}
+
 /* 練習中は、押すところをゆっくり光らせる */
 .stage.practice :is(.tile, .cell, .card-btn, .case, .sweeper:not(:has(.sel)) .sw.frost, .sw-act:not(:disabled), .fr:not(:disabled), .nori-opt:not(:disabled), .mirror-opt:not(:disabled), .cube-btn:not(:disabled), .tg.can, .tg.pick, .letters button, .ts-col button, .wallet-grid .money, .value-card, .checkout:not(:disabled), .btn.play:not(:disabled)) {
   animation: guide 1.6s ease-in-out infinite;
@@ -3141,10 +3201,6 @@ img.picon.photo {
 }
 .product-hero .pack {
   border-radius: 8px;
-}
-.card-btn.up {
-  align-content: center;
-  gap: 2px;
 }
 .card-name {
   font-size: 12px;
@@ -3874,7 +3930,7 @@ img.picon.photo {
   box-shadow: inset 0 0 0 2px var(--line);
 }
 
-/* ===== 間違い探し（回した形から裏返しを選ぶ） ===== */
+/* ===== うらさがし（回した形から裏返しを選ぶ） ===== */
 .mirror-target {
   display: grid;
   place-items: center;
@@ -3945,7 +4001,8 @@ img.picon.photo {
 .m-ice .mm-edge {
   stroke: #5fa9cc;
 }
-.mirror-shape {
+/* 動かすのは、答えのあとに裏返しを戻すときだけ（次の問題を出すときは、回した向きでそのまま出す） */
+.mirror-shape.revealing {
   transition: transform 1.2s ease-in-out;
 }
 .mirror-opts {

@@ -91,7 +91,7 @@ export const ODDONE_LOOKALIKE: [string, string][] = catalog.lookalike
 export const ODDONE_JITTER = { rotate: 14, scale: [0.82, 1.12] }
 
 /**
- * 間違い探し（見本を回した形から、裏返しを1つ選ぶ）。
+ * うらさがし（見本を回した形から、裏返しを1つ選ぶ）。
  * cells＝図形のマスの数、options＝選択肢の数、step＝回す角度のきざみ（度）、fastSec＝◎になる秒数
  */
 export const DIFF: { cells: number; options: number; step: number; fastSec: number }[] = [
@@ -109,8 +109,10 @@ export const PAIRS = [
   { pairs: 5, cols: 5, previewMs: 4500 },
   { pairs: 6, cols: 4, previewMs: 4500 },
 ]
-/** 神経衰弱で、そろわなかったカードを裏に戻すまでの時間（ミリ秒） */
-export const PAIRS_FLIP_BACK_MS = 1100
+/** 神経衰弱で、そろわなかった2枚を見せておく時間（ミリ秒）。このあと小さく震えて、裏に戻る */
+export const PAIRS_LOOK_MS = 600
+/** 神経衰弱で、そろわなかった2枚が震える時間（ミリ秒）。styles.css の .card-btn.shake と合わせる */
+export const PAIRS_SHAKE_MS = 300
 
 /** 買い物リスト暗記。items＝メモの品数、perShelf＝1つの棚に並ぶ商品の数（売り場は src/data/shelves.ts） */
 export const MEMO = [
