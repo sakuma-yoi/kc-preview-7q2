@@ -4131,3 +4131,33 @@ img.picon.photo {
     font-size: 13px;
   }
 }
+
+/*
+ * 影をなくしたので、白っぽいカードやパネルには、ふちの線をつけて輪郭をはっきりさせる。
+ * outline で描くので大きさは変わらず、選んだときの内側の色の輪（box-shadow inset）とも重ならない
+ */
+:is(
+    .game-card,
+    .chart-card,
+    .wallet,
+    .coupon,
+    .rule,
+    .seen-box,
+    .change-result,
+    .sale-card,
+    .value-card,
+    .cart,
+    .aisle,
+    .range-list,
+    .receipt,
+    .tile,
+    .cell,
+    .card-front,
+    .zukan-item,
+    .fz-items li,
+    .price-tag,
+    .range-pack
+  ) {
+  outline: 2px solid var(--line);
+  outline-offset: -1px;
+}
