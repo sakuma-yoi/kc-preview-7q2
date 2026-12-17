@@ -2,7 +2,7 @@ import BRAND from '#brand'
 import { useState } from 'react'
 import { Thumb } from '../components/Pack'
 import { PIcon } from '../components/PIcon'
-import { ScanIcon, Snow, TicketIcon } from '../components/Icons'
+import { Snow, TicketIcon } from '../components/Icons'
 import { Sheet } from '../components/Sheet'
 import { BANNER, CARD_SIZE, PURCHASE_STAMPS_PER_WEEK } from '../data/config'
 import { gameById } from '../data/games'
@@ -134,6 +134,15 @@ export function Home({ fresh, onFresh, onPlay, onProduct, onCoupon }: Props) {
             const filled = i < state.stamps
             const isFresh = filled && i >= state.stamps - fresh
             const last = i === CARD_SIZE - 1
+            // 次のスタンプが入るところは「＋」。押すと、買った商品のコードを読み取る
+            if (i === state.stamps)
+              return (
+                <li key={i} className={`next ${last ? 'goal' : ''}`}>
+                  <button className="slot-add" onClick={() => setBuying(true)} aria-label="買った商品のコードを読み取ってスタンプをもらう">
+                    ＋
+                  </button>
+                </li>
+              )
             return (
               <li key={i} className={last ? 'goal' : ''}>
                 {filled ? (
@@ -174,11 +183,6 @@ export function Home({ fresh, onFresh, onPlay, onProduct, onCoupon }: Props) {
           </p>
         </div>
 
-        <button className="btn qr" onClick={() => setBuying(true)}>
-          <ScanIcon size={22} />
-          対象商品のコードを読み取ってスタンプゲット
-          <small>今週：{got}／{PURCHASE_STAMPS_PER_WEEK}　獲得済み</small>
-        </button>
       </section>
 
       {/* おすすめ商品 */}
